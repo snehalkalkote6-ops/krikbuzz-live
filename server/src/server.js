@@ -1,4 +1,7 @@
 import app from './app.js';
+import { assertConfig } from './config.js';
+
+assertConfig();
 
 const PORT = Number(process.env.PORT) || 4000;
 

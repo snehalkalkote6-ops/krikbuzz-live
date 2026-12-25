@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { hashPassword } from '../src/auth/passwords.js';
 
 const prisma = new PrismaClient();
 
@@ -45,6 +46,35 @@ async function main() {
   });
 
   console.log('Seeded demo match');
+
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+
+  if (adminEmail && adminPassword) {
+    const adminName = process.env.ADMIN_NAME?.trim() || 'Admin';
+    const passwordHash = await hashPassword(adminPassword);
+
+    await prisma.user.upsert({
+      where: { email: adminEmail },
+      update: {
+        name: adminName,
+        passwordHash,
+        role: 'ADMIN',
+      },
+      create: {
+        email: adminEmail,
+        name: adminName,
+        passwordHash,
+        role: 'ADMIN',
+      },
+    });
+
+    console.log(`Seeded admin user: ${adminEmail}`);
+  } else {
+    console.log(
+      'ADMIN_EMAIL or ADMIN_PASSWORD not set; no admin user created.'
+    );
+  }
 }
 
 main()
