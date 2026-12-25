@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FAN
+  ADMIN
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+}
+
+enum InningsStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ExtraType {
+  NONE
+  WIDE
+  NO_BALL
+  BYE
+  LEG_BYE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(FAN)
+  createdAt    DateTime @default(now())
+
+  predictions  Prediction[]
+  chatMessages ChatMessage[]
+}
+
+model Match {
+  id              String      @id
+  title           String
+  teamA           String
+  teamB           String
+  oversPerInnings Int         @default(20)
+  status          MatchStatus @default(SCHEDULED)
+  isSimulated     Boolean     @default(false)
+  lastSeq         Int         @default(0)
+  createdAt       DateTime    @default(now())
+
+  innings      Innings[]
+  balls        Ball[]
+  predictions  Prediction[]
+  chatMessages ChatMessage[]
+}
+
+model Innings {
+  id          String        @id @default(cuid())
+  matchId     String
+  number      Int
+  battingTeam String
+  bowlingTeam String
+  totalRuns   Int           @default(0)
+  wickets     Int           @default(0)
+  legalBalls  Int           @default(0)
+  status      InningsStatus @default(IN_PROGRESS)
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, number])
+}
+
+model Ball {
+  id                String    @id @default(cuid())
+  matchId           String
+  seq               Int
+  inningsNumber     Int
+  over              Int       // 1-based number of the over this delivery belongs to
+  ballInOver        Int       // legal balls completed in this over AFTER this delivery (0 to 6)
+  isLegal           Boolean
+  batter            String
+  bowler            String
+  runsBatter        Int       @default(0)
+  extraType         ExtraType @default(NONE)
+  extraRuns         Int       @default(0)
+  isWicket          Boolean   @default(false)
+  wicketType        String?
+  dismissedBatter   String?
+  inningsRuns       Int       // innings total AFTER this delivery
+  inningsWickets    Int       // wickets AFTER this delivery
+  inningsLegalBalls Int       // legal balls bowled in the innings AFTER this delivery
+  commentary        String?
+  createdAt         DateTime  @default(now())
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, seq])
+  @@index([matchId, inningsNumber, over])
+}
+
+model Prediction {
+  id            String    @id @default(cuid())
+  userId        String
+  matchId       String
+  inningsNumber Int
+  over          Int
+  bucket        String    // "0-5", "6-10" or "11+" (validated in code, not in the database)
+  actualBucket  String?
+  points        Int?      // stays null until the over is scored
+  createdAt     DateTime  @default(now())
+  scoredAt      DateTime?
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId, inningsNumber, over])
+  @@index([matchId, points])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  matchId   String
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+}
