@@ -4,7 +4,9 @@ import { getClientOrigins } from './config.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import authRouter from './routes/auth.js';
 import healthRouter from './routes/health.js';
+import leaderboardRouter from './routes/leaderboard.js';
 import matchesRouter from './routes/matches.js';
+import predictionsRouter from './routes/predictions.js';
 
 const app = express();
 
@@ -16,6 +18,8 @@ app.use(express.json({ limit: '10kb' }));
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/matches/:id/predictions', predictionsRouter);
+app.use('/api/matches/:id/leaderboard', leaderboardRouter);
 app.use('/api/matches', matchesRouter);
 
 // Catch-all handler for any route that did not match above

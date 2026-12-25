@@ -20,7 +20,11 @@ export function errorHandler(err, req, res, _next) {
   }
 
   if (Number.isInteger(err?.status) && err.status >= 400 && err.status < 500) {
-    return res.status(err.status).json({ error: err.message });
+    const body = { error: err.message };
+    if (err.open !== undefined) {
+      body.open = err.open;
+    }
+    return res.status(err.status).json(body);
   }
 
   console.error(err);

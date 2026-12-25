@@ -1,7 +1,11 @@
+import http from 'node:http';
 import app from './app.js';
 import { ensureAdminUser, ensureDemoMatch } from './bootstrap.js';
 import { assertConfig } from './config.js';
 import { prisma } from './db/prisma.js';
+import { ballBus } from './realtime/ballBus.js';
+import { attachHub } from './realtime/hub.js';
+import { startPredictionScorer } from './realtime/predictionScorer.js';
 import { simulator } from './simulator/index.js';
 
 async function start() {
@@ -10,8 +14,15 @@ async function start() {
   await ensureAdminUser();
 
   const PORT = Number(process.env.PORT) || 4000;
-  const server = app.listen(PORT, () => {
-    console.log(`Krikbuzz Live server listening on http://localhost:${PORT}`);
+  const server = http.createServer(app);
+  const hub = attachHub(server, { prisma, ballBus });
+  const stopScorer = startPredictionScorer({ prisma, ballBus, hub });
+
+  await new Promise((resolve) => {
+    server.listen(PORT, () => {
+      console.log(`Krikbuzz Live server listening on http://localhost:${PORT}`);
+      resolve();
+    });
   });
 
   if (process.env.SIMULATOR_ENABLED !== 'false') {
@@ -26,6 +37,8 @@ async function start() {
     shuttingDown = true;
     console.log(`Received ${signal}, shutting down...`);
     simulator.stop();
+    stopScorer();
+    await hub.close();
     await new Promise((resolve) => server.close(resolve));
     await prisma.$disconnect();
     process.exit(0);
