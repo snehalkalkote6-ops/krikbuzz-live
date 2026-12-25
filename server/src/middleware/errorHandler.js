@@ -19,6 +19,10 @@ export function errorHandler(err, req, res, _next) {
     return res.status(413).json({ error: 'Request body too large' });
   }
 
+  if (Number.isInteger(err?.status) && err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ error: err.message });
+  }
+
   console.error(err);
   return res.status(500).json({ error: 'Internal server error' });
 }
