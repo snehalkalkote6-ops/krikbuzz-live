@@ -14,18 +14,28 @@ import { simulator } from './simulator/index.js';
 
 async function start() {
   assertConfig();
+
+  if (!process.env.ADMIN_EMAIL?.trim() || !process.env.ADMIN_PASSWORD) {
+    console.warn(
+      'Warning: ADMIN_EMAIL or ADMIN_PASSWORD is not set; admin user bootstrap was skipped.'
+    );
+  }
+
   await ensureDemoMatch();
   await ensureAdminUser();
 
   const PORT = Number(process.env.PORT) || 4000;
+  const nodeEnv = process.env.NODE_ENV || 'development';
   const server = http.createServer(app);
   const hub = attachHub(server, { prisma, ballBus });
   broadcaster.setHub(hub);
   const stopScorer = startPredictionScorer({ prisma, ballBus, hub });
 
   await new Promise((resolve) => {
-    server.listen(PORT, () => {
-      console.log(`Krikbuzz Live server listening on http://localhost:${PORT}`);
+    server.listen(PORT, '0.0.0.0', () => {
+      console.log(
+        `Krikbuzz Live server listening on http://0.0.0.0:${PORT} (NODE_ENV=${nodeEnv})`
+      );
       resolve();
     });
   });

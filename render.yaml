@@ -1,0 +1,46 @@
+version: "1"
+
+databases:
+  - name: krikbuzz-db
+    plan: free
+    region: singapore
+    databaseName: krikbuzz
+
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm --prefix client ci && npm --prefix client run build && npm --prefix server ci && npm --prefix server run db:generate
+    startCommand: npm --prefix server run start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: krikbuzz-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: AI_RPM_LIMIT
+        value: "8"
+      - key: AI_DAILY_LIMIT
+        value: "400"
+      - key: SIM_INTERVAL_MS
+        value: "2500"
+      - key: SIMULATOR_ENABLED
+        value: "true"

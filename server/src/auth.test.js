@@ -9,6 +9,9 @@ import { signToken } from './auth/tokens.js';
 import { getJwtSecret } from './config.js';
 import { prisma } from './db/prisma.js';
 import { requireAuth, requireRole } from './middleware/auth.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { createAuthRouter } from './routes/auth.js';
+import { createSlidingWindowLimiter } from './services/slidingWindowLimiter.js';
 
 function startTestServer(expressApp) {
   return new Promise((resolve) => {
@@ -329,6 +332,103 @@ describe('Auth API and role enforcement', () => {
       const allowedBody = await allowedRes.json();
       assert.equal(allowedRes.status, 200);
       assert.deepEqual(allowedBody, { ok: true, role: 'ADMIN' });
+    } finally {
+      await closeTestServer(miniServer);
+    }
+  });
+
+  test('login brute-force guard blocks 9th attempt after 8 failures while leaving other emails and successful logins unaffected', async () => {
+    const emailA = makeTestEmail();
+    const emailB = makeTestEmail();
+    const passwordA = 'correct-password-123';
+    const passwordB = 'other-password-123';
+    createdEmails.push(emailA, emailB);
+
+    await prisma.user.createMany({
+      data: [
+        {
+          email: emailA,
+          name: 'Brute Force Target',
+          passwordHash: await hashPassword(passwordA),
+          role: 'FAN',
+        },
+        {
+          email: emailB,
+          name: 'Other User',
+          passwordHash: await hashPassword(passwordB),
+          role: 'FAN',
+        },
+      ],
+    });
+
+    let nowMs = 1_000_000;
+    const limiter = createSlidingWindowLimiter({
+      max: 8,
+      windowMs: 15 * 60_000,
+      now: () => nowMs,
+    });
+
+    const miniApp = express();
+    miniApp.use(express.json({ limit: '10kb' }));
+    miniApp.use('/api/auth', createAuthRouter({ prisma, loginLimiter: limiter }));
+    miniApp.use(errorHandler);
+
+    const miniServer = await startTestServer(miniApp);
+    try {
+      const { port } = miniServer.address();
+      const miniBase = `http://127.0.0.1:${port}`;
+
+      // Successful logins do not count toward failures
+      for (let i = 0; i < 9; i += 1) {
+        const okRes = await fetch(`${miniBase}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: emailA, password: passwordA }),
+        });
+        assert.equal(okRes.status, 200);
+      }
+
+      // 8 wrong passwords -> 401 each
+      for (let i = 0; i < 8; i += 1) {
+        const failRes = await fetch(`${miniBase}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: emailA, password: 'wrong-password' }),
+        });
+        assert.equal(failRes.status, 401);
+      }
+
+      // 9th attempt is 429 even with the right password
+      const lockedRes = await fetch(`${miniBase}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailA, password: passwordA }),
+      });
+      const lockedBody = await lockedRes.json();
+      assert.equal(lockedRes.status, 429);
+      assert.equal(
+        lockedBody.error,
+        'Too many failed attempts. Try again later.'
+      );
+      assert.ok(lockedBody.retryAfterSeconds >= 1);
+      assert.ok(Number(lockedRes.headers.get('retry-after')) >= 1);
+
+      // Different email on the same IP is unaffected
+      const otherOk = await fetch(`${miniBase}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailB, password: passwordB }),
+      });
+      assert.equal(otherOk.status, 200);
+
+      // Advancing past 15 minutes clears the lockout
+      nowMs += 15 * 60_000;
+      const unlockedRes = await fetch(`${miniBase}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailA, password: passwordA }),
+      });
+      assert.equal(unlockedRes.status, 200);
     } finally {
       await closeTestServer(miniServer);
     }
