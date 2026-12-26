@@ -1,0 +1,153 @@
+.ball-feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.ball-feed__heading {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--color-text);
+}
+
+.ball-feed__status {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.ball-feed__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@keyframes ballFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ball-feed__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  animation: ballFadeIn 0.2s ease;
+}
+
+.ball-feed__item--wicket {
+  border-color: var(--color-danger);
+}
+
+.ball-feed__item--six {
+  border-color: var(--color-highlight);
+  background-color: var(--color-highlight-soft);
+}
+
+.ball-feed__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ball-feed__over {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-muted);
+  min-width: 2.25rem;
+}
+
+.ball-feed__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.ball-feed__chip--boundary {
+  border-color: var(--color-highlight);
+  color: var(--color-highlight);
+}
+
+.ball-feed__chip--wicket {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.ball-feed__chip--extra {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.ball-feed__tone-icon {
+  color: var(--color-highlight);
+}
+
+.ball-feed__item--wicket .ball-feed__tone-icon {
+  color: var(--color-danger);
+}
+
+.ball-feed__source {
+  padding: 0.05rem var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.ball-feed__source--ai {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.ball-feed__score {
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.ball-feed__commentary {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+.ball-feed__more {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ball-feed__more:hover {
+  border-color: var(--color-primary);
+}

@@ -1,8 +1,11 @@
 import { Route, Routes } from 'react-router-dom';
-import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
+import Navbar from './components/Navbar.jsx';
 import HomePage from './pages/HomePage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import MatchPage from './pages/MatchPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import SignupPage from './pages/SignupPage.jsx';
 
 function App() {
   return (
@@ -14,6 +17,9 @@ function App() {
       <main id="main-content" className="main-content">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/match/:id" element={<MatchPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
