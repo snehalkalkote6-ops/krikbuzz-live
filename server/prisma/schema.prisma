@@ -96,6 +96,7 @@ model Ball {
   inningsWickets    Int       // wickets AFTER this delivery
   inningsLegalBalls Int       // legal balls bowled in the innings AFTER this delivery
   commentary        String?
+  commentarySource  String?
   createdAt         DateTime  @default(now())
 
   match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)

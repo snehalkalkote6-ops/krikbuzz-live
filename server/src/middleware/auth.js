@@ -1,27 +1,27 @@
 import { verifyToken } from '../auth/tokens.js';
 import { prisma } from '../db/prisma.js';
 
-export async function requireAuth(req, res, next) {
-  const header = req.get('authorization');
-  const match = typeof header === 'string' ? header.match(/^Bearer\s+(\S+)$/i) : null;
+async function resolveUserFromHeader(header) {
+  const match =
+    typeof header === 'string' ? header.match(/^Bearer\s+(\S+)$/i) : null;
 
   if (!match) {
-    return res.status(401).json({ error: 'Authentication required' });
+    return null;
   }
 
   let payload;
   try {
     payload = verifyToken(match[1]);
   } catch {
-    return res.status(401).json({ error: 'Authentication required' });
+    return null;
   }
 
   if (!payload || typeof payload.sub !== 'string') {
-    return res.status(401).json({ error: 'Authentication required' });
+    return null;
   }
 
   // Always load the user from the database instead of trusting role claims in a token
-  const user = await prisma.user.findUnique({
+  return prisma.user.findUnique({
     where: { id: payload.sub },
     select: {
       id: true,
@@ -30,7 +30,25 @@ export async function requireAuth(req, res, next) {
       role: true,
     },
   });
+}
 
+export async function requireAuth(req, res, next) {
+  const user = await resolveUserFromHeader(req.get('authorization'));
+  if (!user) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+
+  req.user = user;
+  next();
+}
+
+export async function optionalAuth(req, res, next) {
+  const header = req.get('authorization');
+  if (header === undefined || header === '') {
+    return next();
+  }
+
+  const user = await resolveUserFromHeader(header);
   if (!user) {
     return res.status(401).json({ error: 'Authentication required' });
   }

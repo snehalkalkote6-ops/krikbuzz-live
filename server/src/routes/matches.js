@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../db/prisma.js';
 import { buildScore } from '../engine/scoring.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { activity } from '../realtime/activity.js';
 import { toPublicBall } from '../serializers/ball.js';
 import { simulator } from '../simulator/index.js';
 
@@ -77,6 +78,10 @@ router.get('/', async (req, res) => {
     },
   });
 
+  for (const match of matches) {
+    activity.touch(match.id);
+  }
+
   res.json({ matches: matches.map(formatMatch) });
 });
 
@@ -95,6 +100,7 @@ router.get('/:id', async (req, res) => {
     return res.status(404).json({ error: 'Match not found' });
   }
 
+  activity.touch(match.id);
   return res.json({ match: formatMatch(match) });
 });
 
@@ -110,6 +116,7 @@ router.get('/:id/balls', async (req, res) => {
     return res.status(404).json({ error: 'Match not found' });
   }
 
+  activity.touch(match.id);
   const balls = await prisma.ball.findMany({
     where: {
       matchId: req.params.id,

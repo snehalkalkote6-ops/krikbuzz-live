@@ -24,6 +24,7 @@ export function toPublicBall(dbBall) {
       legalBalls: dbBall.inningsLegalBalls,
     }),
     commentary: dbBall.commentary,
+    commentarySource: dbBall.commentarySource ?? null,
     createdAt:
       dbBall.createdAt instanceof Date
         ? dbBall.createdAt.toISOString()

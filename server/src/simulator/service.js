@@ -1,3 +1,4 @@
+import { templateCommentary } from '../commentary/template.js';
 import { applyDelivery, formatOvers } from '../engine/scoring.js';
 import { toPublicBall } from '../serializers/ball.js';
 import { generateDelivery } from './generator.js';
@@ -7,32 +8,6 @@ function createHttpError(status, message) {
   const err = new Error(message);
   err.status = status;
   return err;
-}
-
-function buildCommentary(delivery, batter, bowler, ballResult) {
-  if (delivery.isWicket) {
-    return `WICKET! ${delivery.dismissedBatter} (${delivery.wicketType.toLowerCase().replace('_', ' ')}) off ${bowler}.`;
-  }
-  if (delivery.extraType === 'WIDE') {
-    return `${bowler} bowls a wide (${delivery.extraRuns} extra).`;
-  }
-  if (delivery.extraType === 'NO_BALL') {
-    return `No ball from ${bowler}! ${batter} adds ${delivery.runsBatter} off the bat.`;
-  }
-  if (delivery.extraType === 'BYE' || delivery.extraType === 'LEG_BYE') {
-    const label = delivery.extraType === 'BYE' ? 'bye' : 'leg bye';
-    return `${delivery.extraRuns} ${label} taken off ${bowler}.`;
-  }
-  if (ballResult.totalRuns === 6) {
-    return `SIX! ${batter} clears the ropes off ${bowler}.`;
-  }
-  if (ballResult.totalRuns === 4) {
-    return `FOUR! ${batter} finds the boundary off ${bowler}.`;
-  }
-  if (ballResult.totalRuns === 0) {
-    return `Dot ball by ${bowler} to ${batter}.`;
-  }
-  return `${batter} scores ${ballResult.totalRuns} run${ballResult.totalRuns > 1 ? 's' : ''} off ${bowler}.`;
 }
 
 function runsCrossed(delivery) {
@@ -168,12 +143,20 @@ export function createMatchSimulator({
             { oversPerInnings: match.oversPerInnings }
           );
 
-          const commentary = buildCommentary(
-            delivery,
-            striker,
+          const commentary = templateCommentary({
+            batter: striker,
             bowler,
-            applied.ball
-          );
+            runsBatter: delivery.runsBatter,
+            extraType: delivery.extraType,
+            extraRuns: delivery.extraRuns,
+            isWicket: delivery.isWicket,
+            wicketType: delivery.wicketType ?? null,
+            dismissedBatter: delivery.dismissedBatter ?? null,
+            score: {
+              runs: applied.ball.inningsRuns,
+              wickets: applied.ball.inningsWickets,
+            },
+          });
 
           const createdBall = await tx.ball.create({
             data: {
@@ -195,6 +178,7 @@ export function createMatchSimulator({
               inningsWickets: applied.ball.inningsWickets,
               inningsLegalBalls: applied.ball.inningsLegalBalls,
               commentary,
+              commentarySource: 'template',
             },
           });
 
