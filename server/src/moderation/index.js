@@ -26,7 +26,7 @@ export async function moderateMessage({ text, ai }) {
     try {
       const result = await ai.generateJson({
         kind: 'moderation',
-        timeoutMs: 3500,
+        timeoutMs: 1000,
         maxOutputTokens: 120,
         system: MODERATION_SYSTEM_PROMPT,
         prompt: `<message>${text}</message>`,
