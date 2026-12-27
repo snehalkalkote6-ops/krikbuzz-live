@@ -1,5 +1,3 @@
-version: "1"
-
 databases:
   - name: krikbuzz-db
     plan: free
