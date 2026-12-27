@@ -1,3 +1,5 @@
+import { plural } from '../lib/plural.js';
+
 export const NO_BALLS_MESSAGE =
   'No balls have been bowled yet in this match, so there is no data to answer from.';
 
@@ -19,10 +21,12 @@ export function answerFromRules(question, pack) {
 
   if (/\b(target|need|required|chase)\b/.test(q)) {
     if (c.target !== undefined) {
+      const runsText = `${c.runsRequired} ${plural(c.runsRequired, 'run', 'runs')}`;
+      const ballsText = `${c.ballsRemaining} ${plural(c.ballsRemaining, 'ball', 'balls')}`;
       if (c.requiredRunRate !== null) {
-        return `${c.battingTeam} are chasing ${c.target} and need ${c.runsRequired} runs from ${c.ballsRemaining} balls (required run rate ${c.requiredRunRate}).`;
+        return `${c.battingTeam} are chasing ${c.target} and need ${runsText} from ${ballsText} (required run rate ${c.requiredRunRate}).`;
       }
-      return `${c.battingTeam} are chasing ${c.target} and need ${c.runsRequired} runs with ${c.ballsRemaining} balls remaining.`;
+      return `${c.battingTeam} are chasing ${c.target} and need ${runsText} with ${ballsText} remaining.`;
     }
     return `There is no chase target yet in innings ${c.number}.`;
   }
@@ -30,14 +34,14 @@ export function answerFromRules(question, pack) {
   if (/\b(top scorer|most runs|best batter|leading run)\b/.test(q)) {
     if (c.topBatters.length > 0) {
       const top = c.topBatters[0];
-      return `${top.name} is the top scorer for ${c.battingTeam} with ${top.runs} runs off ${top.ballsFaced} balls (${top.fours} fours, ${top.sixes} sixes).`;
+      return `${top.name} is the top scorer for ${c.battingTeam} with ${top.runs} ${plural(top.runs, 'run', 'runs')} off ${top.ballsFaced} ${plural(top.ballsFaced, 'ball', 'balls')} (${top.fours} ${plural(top.fours, 'four', 'fours')}, ${top.sixes} ${plural(top.sixes, 'six', 'sixes')}).`;
     }
   }
 
   if (/\b(best bowler|most wickets|top bowler|leading wicket)\b/.test(q)) {
     if (c.topBowlers.length > 0) {
       const top = c.topBowlers[0];
-      return `${top.name} is the leading bowler for ${c.bowlingTeam} with ${top.wickets} wickets for ${top.runsConceded} runs in ${top.overs} overs.`;
+      return `${top.name} is the leading bowler for ${c.bowlingTeam} with ${top.wickets} ${plural(top.wickets, 'wicket', 'wickets')} for ${top.runsConceded} ${plural(top.runsConceded, 'run', 'runs')} in ${top.overs} overs.`;
     }
   }
 
@@ -50,17 +54,19 @@ export function answerFromRules(question, pack) {
 
   if (/\b(last over|previous over)\b/.test(q)) {
     if (c.lastOverRuns !== null) {
-      return `${c.lastOverRuns} runs were scored in the last completed over.`;
+      const verb = c.lastOverRuns === 1 ? 'was' : 'were';
+      return `${c.lastOverRuns} ${plural(c.lastOverRuns, 'run', 'runs')} ${verb} scored in the last completed over.`;
     }
     return `No over has been completed yet in innings ${c.number}.`;
   }
 
   if (/\b(fours|four|sixes|six|boundaries|boundary)\b/.test(q)) {
-    return `${c.battingTeam} have hit ${c.fours} fours and ${c.sixes} sixes in innings ${c.number}.`;
+    return `${c.battingTeam} have hit ${c.fours} ${plural(c.fours, 'four', 'fours')} and ${c.sixes} ${plural(c.sixes, 'six', 'sixes')} in innings ${c.number}.`;
   }
 
   if (/\b(extras|extra|wides|wide|no-?balls?|byes|bye|leg-?byes?)\b/.test(q)) {
-    return `Extras total ${c.extras.total}: ${c.extras.wides} wides, ${c.extras.noBalls} no-balls, ${c.extras.byes} byes, and ${c.extras.legByes} leg-byes.`;
+    const e = c.extras;
+    return `Extras total ${e.total}: ${e.wides} ${plural(e.wides, 'wide', 'wides')}, ${e.noBalls} ${plural(e.noBalls, 'no-ball', 'no-balls')}, ${e.byes} ${plural(e.byes, 'bye', 'byes')}, and ${e.legByes} ${plural(e.legByes, 'leg-bye', 'leg-byes')}.`;
   }
 
   if (/\b(who is batting|who is bowling|batting|bowling|crease)\b/.test(q)) {
@@ -76,17 +82,18 @@ export function answerFromRules(question, pack) {
   }
 
   if (/\b(wickets|wicket)\b/.test(q)) {
+    const wicketsText = `${c.wickets} ${plural(c.wickets, 'wicket', 'wickets')}`;
     if (c.lastWicket) {
       const typeLabel = String(c.lastWicket.wicketType)
         .toLowerCase()
         .replace('_', ' ');
-      return `${c.battingTeam} have lost ${c.wickets} wickets; the last wicket was ${c.lastWicket.batter} (${typeLabel}) at ${c.lastWicket.scoreAtFall}.`;
+      return `${c.battingTeam} have lost ${wicketsText}; the last wicket was ${c.lastWicket.batter} (${typeLabel}) at ${c.lastWicket.scoreAtFall}.`;
     }
-    return `${c.battingTeam} have lost ${c.wickets} wickets in innings ${c.number}.`;
+    return `${c.battingTeam} have lost ${wicketsText} in innings ${c.number}.`;
   }
 
   if (/\b(overs|over)\b/.test(q)) {
-    return `${c.overs} overs (${c.legalBalls} legal balls) have been bowled in innings ${c.number}.`;
+    return `${c.overs} overs (${c.legalBalls} legal ${plural(c.legalBalls, 'ball', 'balls')}) have been bowled in innings ${c.number}.`;
   }
 
   if (/\b(score|total|runs)\b/.test(q)) {

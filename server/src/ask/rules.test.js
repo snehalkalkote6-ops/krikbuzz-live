@@ -127,4 +127,61 @@ describe('answerFromRules', () => {
       NO_BALLS_MESSAGE
     );
   });
+
+  test('uses singular nouns for 1 and plural nouns for 0 or 2+', () => {
+    const singlePack = {
+      ...SAMPLE_PACK,
+      current: {
+        ...SAMPLE_PACK.current,
+        wickets: 1,
+        legalBalls: 1,
+        overs: '0.1',
+        fours: 1,
+        sixes: 1,
+        lastOverRuns: 1,
+        runsRequired: 1,
+        ballsRemaining: 1,
+        extras: { total: 4, wides: 1, noBalls: 1, byes: 1, legByes: 1 },
+        topBatters: [
+          { name: 'Zain Malik', runs: 1, ballsFaced: 1, fours: 1, sixes: 1 },
+        ],
+        topBowlers: [
+          { name: 'Arjun Rao', wickets: 1, runsConceded: 1, overs: '0.1' },
+        ],
+      },
+    };
+
+    assert.match(
+      answerFromRules('How many fours and sixes?', singlePack),
+      /1 four and 1 six\b/
+    );
+    assert.match(
+      answerFromRules('How many wickets?', singlePack),
+      /lost 1 wicket;/
+    );
+    assert.match(
+      answerFromRules('How many overs?', singlePack),
+      /\(1 legal ball\)/
+    );
+    assert.match(
+      answerFromRules('What is the target needed?', singlePack),
+      /need 1 run from 1 ball/
+    );
+    assert.match(
+      answerFromRules('How many runs in the last over?', singlePack),
+      /1 run was scored/
+    );
+    assert.match(
+      answerFromRules('Who is the top scorer?', singlePack),
+      /1 run off 1 ball \(1 four, 1 six\)/
+    );
+    assert.match(
+      answerFromRules('Who is the best bowler?', singlePack),
+      /1 wicket for 1 run\b/
+    );
+    assert.match(
+      answerFromRules('How many extras?', singlePack),
+      /1 wide, 1 no-ball, 1 bye, and 1 leg-bye\./
+    );
+  });
 });

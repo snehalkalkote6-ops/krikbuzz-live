@@ -1,3 +1,5 @@
+import { plural } from '../lib/plural.js';
+
 const MAX_COMMENTARY_LENGTH = 140;
 
 const WICKET_LABELS = {
@@ -29,7 +31,7 @@ export function templateCommentary(ball) {
     if (ball.extraType === 'NO_BALL') {
       const prefix =
         ball.runsBatter > 0
-          ? `No-ball, ${ball.runsBatter} ${ball.runsBatter === 1 ? 'run' : 'runs'}! `
+          ? `No-ball, ${ball.runsBatter} ${plural(ball.runsBatter, 'run', 'runs')}! `
           : 'No-ball! ';
       return trimToMax(
         `${prefix}WICKET! ${dismissed} (${label}), ${ball.bowler}. ${scoreText}.`
@@ -48,7 +50,7 @@ export function templateCommentary(ball) {
   }
 
   if (ball.extraType === 'WIDE') {
-    const unit = ball.extraRuns === 1 ? 'extra' : 'extras';
+    const unit = plural(ball.extraRuns, 'extra', 'extras');
     return trimToMax(
       `Wide from ${ball.bowler}, ${ball.extraRuns} ${unit}. ${scoreText}.`
     );
@@ -66,14 +68,14 @@ export function templateCommentary(ball) {
   }
 
   if (ball.extraType === 'BYE') {
-    const unit = ball.extraRuns === 1 ? 'bye' : 'byes';
+    const unit = plural(ball.extraRuns, 'bye', 'byes');
     return trimToMax(
       `${ball.extraRuns} ${unit} off ${ball.bowler}, ${ball.batter} facing. ${scoreText}.`
     );
   }
 
   if (ball.extraType === 'LEG_BYE') {
-    const unit = ball.extraRuns === 1 ? 'bye' : 'byes';
+    const unit = plural(ball.extraRuns, 'bye', 'byes');
     return trimToMax(
       `${ball.extraRuns} leg ${unit} off ${ball.bowler}, ${ball.batter} facing. ${scoreText}.`
     );
@@ -97,7 +99,7 @@ export function templateCommentary(ball) {
     );
   }
 
-  const runWord = ball.runsBatter === 1 ? 'run' : 'runs';
+  const runWord = plural(ball.runsBatter, 'run', 'runs');
   return trimToMax(
     `${ball.runsBatter} ${runWord} for ${ball.batter} off ${ball.bowler}. ${scoreText}.`
   );

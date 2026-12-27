@@ -10,7 +10,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm --prefix client ci && npm --prefix client run build && npm --prefix server ci && npm --prefix server run db:generate
+    buildCommand: npm --prefix client ci --include=dev && npm --prefix client run build && npm --prefix server ci && npm --prefix server run db:generate
     startCommand: npm --prefix server run start:prod
     healthCheckPath: /api/health
     envVars:

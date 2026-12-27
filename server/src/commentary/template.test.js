@@ -96,4 +96,37 @@ describe('templateCommentary', () => {
       assert.equal(validateCommentaryLine(line, ball), true, line);
     });
   }
+
+  test('uses singular nouns for 1 run, 1 extra, and 1 bye/leg-bye', () => {
+    assert.match(templateCommentary(makeBall({ runsBatter: 1 })), /\b1 run\b/);
+    assert.doesNotMatch(
+      templateCommentary(makeBall({ runsBatter: 1 })),
+      /\b1 runs\b/
+    );
+    assert.match(
+      templateCommentary(makeBall({ extraType: 'WIDE', extraRuns: 1 })),
+      /\b1 extra\b/
+    );
+    assert.match(
+      templateCommentary(makeBall({ extraType: 'LEG_BYE', extraRuns: 1 })),
+      /\b1 leg bye\b/
+    );
+    assert.match(
+      templateCommentary(makeBall({ extraType: 'BYE', extraRuns: 1 })),
+      /\b1 bye\b/
+    );
+    assert.match(
+      templateCommentary(
+        makeBall({
+          isWicket: true,
+          wicketType: 'RUN_OUT',
+          extraType: 'NO_BALL',
+          extraRuns: 1,
+          runsBatter: 1,
+          dismissedBatter: 'Aarav Sen',
+        })
+      ),
+      /\b1 run!/
+    );
+  });
 });

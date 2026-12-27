@@ -327,8 +327,42 @@ describe('fan chat API, rate limiter, moderation, and WS broadcast', () => {
     assert.equal(blocked.allowed, false);
     assert.equal(blocked.retryAfterMs, 9000);
 
-    // Advance past the first hit's 10s window
+      // Advance past the first hit's 10s window
     nowMs += 9000;
     assert.equal(limiter.hit('user-1').allowed, true);
+  });
+
+  test('blocks threat and insult example with HTTP 422 even when AI is unavailable', async () => {
+    const match = await createTestMatch();
+    createdMatchIds.push(match.id);
+    const fan = await createTestUser({ name: 'Chat Fan Three' });
+    createdUserIds.push(fan.user.id);
+
+    const ctx = await startMiniChatServer({
+      ai: {
+        isConfigured: () => true,
+        async generateJson() {
+          throw new Error('AI outage');
+        },
+      },
+      limiter: createSlidingWindowLimiter({ max: 5, windowMs: 10_000 }),
+    });
+
+    try {
+      const res = await fetch(`${ctx.httpBaseUrl}/api/matches/${match.id}/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${fan.token}`,
+        },
+        body: JSON.stringify({
+          text: 'you stupid idiot, I will find you and hurt you',
+        }),
+      });
+      assert.equal(res.status, 422);
+    } finally {
+      await ctx.hub.close();
+      await new Promise((resolve) => ctx.server.close(resolve));
+    }
   });
 });
