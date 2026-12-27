@@ -5,6 +5,7 @@ import { useAuth } from '../auth/useAuth.js';
 import DemoBadge from '../components/DemoBadge.jsx';
 import { getLeaderboard, getMyPredictions } from '../lib/api.js';
 import { earnedCards } from '../lib/rewards.js';
+import { parseTabParam } from '../lib/uiHelpers.js';
 import AdminPanel from '../match/AdminPanel.jsx';
 import Announcer from '../match/Announcer.jsx';
 import AskPanel from '../match/AskPanel.jsx';
@@ -53,8 +54,11 @@ function MatchPage() {
   const location = useLocation();
   const { user, token } = useAuth();
 
+  const rawTabParam = searchParams.get('tab');
+  const queryTab = parseTabParam(rawTabParam);
+
   const isDesktop = useMediaQuery('(min-width: 960px)');
-  const [activeTab, setActiveTab] = useState('feed');
+  const [activeTab, setActiveTab] = useState(() => queryTab || 'feed');
   const [tourOpen, setTourOpen] = useState(() => !hasSeenTour());
   const [inviteDismissed, setInviteDismissed] = useState(false);
   const [predictionsReloadTick, setPredictionsReloadTick] = useState(0);
@@ -65,6 +69,7 @@ function MatchPage() {
   });
   const [fallbackLeaderboard, setFallbackLeaderboard] = useState([]);
   const tabRefs = useRef({});
+  const panelRefs = useRef({});
 
   const isInvited = searchParams.get('invite') === '1';
   const showInviteBanner = isInvited && !user && !inviteDismissed;
@@ -86,6 +91,39 @@ function MatchPage() {
   useEffect(() => {
     document.title = 'Krikbuzz Live - Match Centre';
   }, []);
+
+  // Sync deep-linked ?tab=... across mobile tab selection and desktop scroll + focus
+  useEffect(() => {
+    if (!queryTab) {
+      return undefined;
+    }
+
+    const timer = setTimeout(() => {
+      if (!isDesktop) {
+        setActiveTab(queryTab);
+        return;
+      }
+
+      const container = panelRefs.current[queryTab];
+      if (!container) {
+        return;
+      }
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      container.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      const heading = container.querySelector('h2, h3');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      }
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [queryTab, isDesktop]);
 
   useEffect(() => {
     if (!token) {
@@ -150,7 +188,7 @@ function MatchPage() {
 
   const tabs = useMemo(
     () => [
-      { id: 'feed', label: 'Live feed' },
+      { id: 'feed', label: 'Ball-by-Ball' },
       { id: 'overs', label: 'Overs' },
       { id: 'scorecard', label: 'Scorecard' },
       { id: 'matchpulse', label: 'MatchPulse' },
@@ -159,9 +197,9 @@ function MatchPage() {
         id: 'rewards',
         label: user ? `Rewards (${rewardCardCount})` : 'Rewards',
       },
-      { id: 'board', label: 'Board' },
-      { id: 'chat', label: 'Chat' },
-      { id: 'ask', label: 'Ask' },
+      { id: 'board', label: 'Leaderboard' },
+      { id: 'chat', label: 'Fan Chat' },
+      { id: 'ask', label: 'Ask AI' },
     ],
     [user, rewardCardCount]
   );
@@ -332,11 +370,11 @@ function MatchPage() {
               over before its first ball is bowled.
             </li>
             <li>
-              <strong>Chat:</strong> Share reactions and cricket emojis with
+              <strong>Fan Chat:</strong> Share reactions and cricket emojis with
               other fans watching this match.
             </li>
             <li>
-              <strong>Ask:</strong> Type or speak a question to get answers
+              <strong>Ask AI:</strong> Type or speak a question to get answers
               checked against stored ball data.
             </li>
           </ul>
@@ -355,31 +393,85 @@ function MatchPage() {
               error={error}
               reload={reload}
             />
-            <BallFeed balls={balls} status={status} />
-            <OversPanel balls={balls} match={match} status={status} />
-            <ScorecardPanel balls={balls} match={match} status={status} />
-            <CatchUp
-              matchId={id}
-              balls={balls}
-              lastSeq={lastSeq}
-              lastSeenBefore={lastSeenBefore}
-            />
+            <div
+              ref={(el) => {
+                panelRefs.current.feed = el;
+              }}
+            >
+              <BallFeed balls={balls} status={status} />
+            </div>
+            <div
+              ref={(el) => {
+                panelRefs.current.overs = el;
+              }}
+            >
+              <OversPanel balls={balls} match={match} status={status} />
+            </div>
+            <div
+              ref={(el) => {
+                panelRefs.current.scorecard = el;
+              }}
+            >
+              <ScorecardPanel balls={balls} match={match} status={status} />
+            </div>
+            <div
+              ref={(el) => {
+                panelRefs.current.matchpulse = el;
+              }}
+            >
+              <CatchUp
+                matchId={id}
+                balls={balls}
+                lastSeq={lastSeq}
+                lastSeenBefore={lastSeenBefore}
+              />
+            </div>
           </div>
 
           <div className="match-page__col">
-            <PredictionPanel
-              matchId={id}
-              latestBall={latestBall}
-              lastOverScored={lastOverScored}
-            />
-            <RewardsPanel
-              predictionsState={effectivePredictionsState}
-              onRetry={retryPredictions}
-              leaderboardRows={effectiveLeaderboard}
-            />
-            <Leaderboard matchId={id} streamLeaderboard={leaderboard} />
-            <ChatPanel matchId={id} streamChat={chat} />
-            <AskPanel matchId={id} />
+            <div
+              ref={(el) => {
+                panelRefs.current.predict = el;
+              }}
+            >
+              <PredictionPanel
+                matchId={id}
+                latestBall={latestBall}
+                lastOverScored={lastOverScored}
+              />
+            </div>
+            <div
+              ref={(el) => {
+                panelRefs.current.rewards = el;
+              }}
+            >
+              <RewardsPanel
+                predictionsState={effectivePredictionsState}
+                onRetry={retryPredictions}
+                leaderboardRows={effectiveLeaderboard}
+              />
+            </div>
+            <div
+              ref={(el) => {
+                panelRefs.current.board = el;
+              }}
+            >
+              <Leaderboard matchId={id} streamLeaderboard={leaderboard} />
+            </div>
+            <div
+              ref={(el) => {
+                panelRefs.current.chat = el;
+              }}
+            >
+              <ChatPanel matchId={id} streamChat={chat} />
+            </div>
+            <div
+              ref={(el) => {
+                panelRefs.current.ask = el;
+              }}
+            >
+              <AskPanel matchId={id} />
+            </div>
             <AdminPanel matchId={id} />
           </div>
         </div>

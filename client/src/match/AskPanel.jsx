@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Mic, MicOff } from 'lucide-react';
+import { Bot, Mic, MicOff } from 'lucide-react';
 import { useAuth } from '../auth/useAuth.js';
 import { askMatch } from '../lib/api.js';
 import './AskPanel.css';
@@ -9,6 +9,7 @@ const SUGGESTIONS = [
   'What is the current score?',
   'Who is the best bowler?',
   'How many sixes so far?',
+  'What is the run rate?',
 ];
 
 const SOURCE_LABELS = {
@@ -35,7 +36,7 @@ function AskPanel({ matchId }) {
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [answerData, setAnswerData] = useState(null);
+  const [messages, setMessages] = useState([]);
 
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
@@ -44,6 +45,8 @@ function AskPanel({ matchId }) {
   const recognitionRef = useRef(null);
   const abortRef = useRef(null);
   const readAloudRef = useRef(false);
+  const threadRef = useRef(null);
+  const nextIdRef = useRef(1);
 
   const speechSupported = Boolean(getSpeechRecognitionCtor());
 
@@ -62,6 +65,12 @@ function AskPanel({ matchId }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (threadRef.current) {
+      threadRef.current.scrollTop = threadRef.current.scrollHeight;
+    }
+  }, [messages.length, loading]);
+
   const submitQuestion = useCallback(
     async (rawQuestion) => {
       const trimmed = String(rawQuestion || '').trim();
@@ -75,7 +84,15 @@ function AskPanel({ matchId }) {
       const controller = new AbortController();
       abortRef.current = controller;
 
+      const userMsgId = `u-${nextIdRef.current}`;
+      nextIdRef.current += 1;
+
       setError('');
+      setQuestion('');
+      setMessages((prev) => [
+        ...prev,
+        { id: userMsgId, role: 'user', text: trimmed },
+      ]);
       setLoading(true);
 
       try {
@@ -84,7 +101,19 @@ function AskPanel({ matchId }) {
           { question: trimmed },
           { token, signal: controller.signal }
         );
-        setAnswerData(data);
+
+        const botMsgId = `a-${nextIdRef.current}`;
+        nextIdRef.current += 1;
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: botMsgId,
+            role: 'assistant',
+            text: data?.answer || 'No answer available.',
+            source: data?.source || 'rules',
+          },
+        ]);
 
         if (
           readAloudRef.current &&
@@ -120,7 +149,6 @@ function AskPanel({ matchId }) {
   }
 
   function handleSuggestionClick(suggestion) {
-    setQuestion(suggestion);
     submitQuestion(suggestion);
   }
 
@@ -146,7 +174,6 @@ function AskPanel({ matchId }) {
       const transcript = event.results?.[0]?.[0]?.transcript?.trim() || '';
       setListening(false);
       if (transcript) {
-        setQuestion(transcript);
         submitQuestion(transcript);
       }
     };
@@ -181,9 +208,62 @@ function AskPanel({ matchId }) {
 
   return (
     <section className="ask" aria-labelledby="ask-heading">
-      <h2 id="ask-heading" className="ask__heading">
-        Ask
-      </h2>
+      <div className="ask__header">
+        <h2 id="ask-heading" className="ask__heading">
+          Ask AI
+        </h2>
+        <p className="ask__disclaimer">
+          Answers come from this match&apos;s stored data. I can&apos;t predict
+          results.
+        </p>
+      </div>
+
+      <div
+        ref={threadRef}
+        className="ask__thread"
+        aria-label="Ask conversation history"
+      >
+        {messages.length === 0 && !loading && (
+          <p className="ask__muted">
+            Pick a suggested question below or ask your own about the stored
+            match stats.
+          </p>
+        )}
+
+        {messages.map((msg) => (
+          <div
+            key={msg.id}
+            className={`ask__msg ask__msg--${msg.role}`}
+          >
+            {msg.role === 'assistant' && (
+              <span className="ask__avatar" aria-hidden="true">
+                <Bot size={16} />
+              </span>
+            )}
+            <div className="ask__bubble-wrap">
+              <div className={`ask__bubble ask__bubble--${msg.role}`}>
+                <p className="ask__answer">{msg.text}</p>
+              </div>
+              {msg.role === 'assistant' && msg.source && (
+                <span className="ask__source">
+                  {SOURCE_LABELS[msg.source] || 'Match answer'}
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+
+        {loading && (
+          <div className="ask__msg ask__msg--assistant" role="status">
+            <span className="ask__avatar" aria-hidden="true">
+              <Bot size={16} />
+            </span>
+            <div className="ask__bubble ask__bubble--assistant">
+              <p className="ask__thinking">Thinking...</p>
+            </div>
+          </div>
+        )}
+      </div>
 
       <div className="ask__suggestions" aria-label="Suggested questions">
         {SUGGESTIONS.map((item) => (
@@ -270,17 +350,6 @@ function AskPanel({ matchId }) {
         <p className="ask__error" role="alert">
           {error}
         </p>
-      )}
-
-      {loading && <p className="ask__muted">Checking match data...</p>}
-
-      {!loading && answerData && (
-        <div className="ask__answer-card">
-          <span className="ask__source">
-            {SOURCE_LABELS[answerData.source] || 'Match answer'}
-          </span>
-          <p className="ask__answer">{answerData.answer}</p>
-        </div>
       )}
     </section>
   );

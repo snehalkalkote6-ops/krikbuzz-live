@@ -1,0 +1,24 @@
+.backdrop-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+  background-color: var(--color-surface);
+}
+
+.backdrop-art__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.backdrop-art__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-bg) 52%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg) 82%, transparent) 100%
+  );
+}

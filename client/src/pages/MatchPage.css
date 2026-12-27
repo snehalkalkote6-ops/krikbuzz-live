@@ -178,6 +178,7 @@
 }
 
 .match-tabs__tab {
+  position: relative;
   flex: 0 0 auto;
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
@@ -193,8 +194,9 @@
 
 .match-tabs__tab.is-selected {
   border-color: var(--color-primary);
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 700;
 }
 
 .match-page__tabpanel {

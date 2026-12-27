@@ -18,7 +18,7 @@
 
 .engagement__note {
   margin: 0;
-  color: var(--color-highlight);
+  color: var(--color-muted);
   font-size: 0.98rem;
   font-weight: 500;
 }

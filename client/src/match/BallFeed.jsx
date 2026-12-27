@@ -1,9 +1,24 @@
 import { useState } from 'react';
-import { Flame, Sparkles } from 'lucide-react';
+import { Flame, PlusCircle, Sparkles, Zap } from 'lucide-react';
 import { formatDeliveryChip, getBallTone } from './matchHelpers.js';
 import './BallFeed.css';
 
 const PAGE_SIZE = 40;
+
+function ChipIcon({ tone }) {
+  switch (tone) {
+    case 'wicket':
+      return <Flame size={13} aria-hidden="true" />;
+    case 'six':
+      return <Sparkles size={13} aria-hidden="true" />;
+    case 'four':
+      return <Zap size={13} aria-hidden="true" />;
+    case 'extra':
+      return <PlusCircle size={13} aria-hidden="true" />;
+    default:
+      return null;
+  }
+}
 
 function BallFeed({ balls, status }) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -15,7 +30,7 @@ function BallFeed({ balls, status }) {
   return (
     <section className="ball-feed" aria-labelledby="live-feed-heading">
       <h2 id="live-feed-heading" className="ball-feed__heading">
-        Live feed
+        Ball-by-Ball
       </h2>
 
       {status === 'loading' && (
@@ -49,22 +64,9 @@ function BallFeed({ balls, status }) {
                       className={`ball-feed__chip ball-feed__chip--${chip.kind}`}
                       aria-label={chip.ariaLabel}
                     >
-                      {chip.label}
+                      <ChipIcon tone={tone} />
+                      <span>{chip.label}</span>
                     </span>
-                    {tone === 'wicket' && (
-                      <Flame
-                        size={15}
-                        className="ball-feed__tone-icon"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {tone === 'six' && (
-                      <Sparkles
-                        size={15}
-                        className="ball-feed__tone-icon"
-                        aria-hidden="true"
-                      />
-                    )}
                     <span
                       className={`ball-feed__source ${
                         isAi ? 'ball-feed__source--ai' : ''

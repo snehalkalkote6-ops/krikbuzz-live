@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react';
 import {
   Activity,
+  Calendar,
   Clock,
   ListOrdered,
   MessageSquare,
   Mic,
+  Radio,
   Share2,
   Target,
   Trophy,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import DemoBadge from '../components/DemoBadge.jsx';
+import BackdropArt from '../components/BackdropArt.jsx';
+import EmptyState from '../components/EmptyState.jsx';
+import LoadingSkeleton from '../components/LoadingSkeleton.jsx';
+import MatchCard from '../components/MatchCard.jsx';
 import EngagementLoop from '../features/matchpulse/EngagementLoop.jsx';
 import { getMatches } from '../lib/api.js';
+import { filterMatches } from '../lib/uiHelpers.js';
 import './HomePage.css';
 
 const FEATURES = [
@@ -67,7 +73,7 @@ const HOW_TO_PLAY = [
 function HomePage() {
   const [matchesState, setMatchesState] = useState({
     status: 'loading',
-    match: null,
+    matches: [],
     error: '',
   });
   const [reloadKey, setReloadKey] = useState(0);
@@ -81,13 +87,10 @@ function HomePage() {
 
     getMatches({ signal: controller.signal })
       .then((data) => {
-        const firstMatch =
-          Array.isArray(data?.matches) && data.matches.length > 0
-            ? data.matches[0]
-            : null;
+        const list = Array.isArray(data?.matches) ? data.matches : [];
         setMatchesState({
           status: 'ready',
-          match: firstMatch,
+          matches: list,
           error: '',
         });
       })
@@ -97,28 +100,144 @@ function HomePage() {
         }
         setMatchesState({
           status: 'error',
-          match: null,
-          error: err?.message || 'Unable to load live matches.',
+          matches: [],
+          error: err?.message || 'Unable to load matches.',
         });
       });
 
     return () => controller.abort();
   }, [reloadKey]);
 
-  const liveMatch = matchesState.match;
+  const liveMatches = filterMatches(matchesState.matches, { status: 'LIVE' });
+  const upcomingMatches = filterMatches(matchesState.matches, {
+    status: 'SCHEDULED',
+  });
+  const completedMatches = filterMatches(matchesState.matches, {
+    status: 'COMPLETED',
+  });
 
   return (
     <div className="home-page">
       <section className="hero" aria-labelledby="hero-heading">
-        <p className="hero__eyebrow">Powered by MatchPulse</p>
-        <h1 id="hero-heading" className="hero__title">
-          Catch up on the cricket you missed, in the time you have.
-        </h1>
-        <p className="hero__subtitle">
-          Krikbuzz Live is a time-aware companion that turns missed match
-          action into clear, quick recaps.
-        </p>
+        <BackdropArt />
+        <div className="hero__content">
+          <p className="hero__eyebrow">Powered by MatchPulse</p>
+          <h1 id="hero-heading" className="hero__title">
+            Every Ball. Every Moment. Every Match.
+          </h1>
+          <p className="hero__subtitle">
+            Your ultimate destination for live cricket action.
+          </p>
+          <div className="hero__actions">
+            <Link className="hero__btn hero__btn--primary" to="/matches">
+              Explore Matches
+            </Link>
+            <Link
+              className="hero__btn hero__btn--secondary"
+              to="/match/demo?tab=ask"
+            >
+              Ask AI
+            </Link>
+          </div>
+        </div>
       </section>
+
+      <section className="home-section" aria-labelledby="live-matches-heading">
+        <h2 id="live-matches-heading" className="home-section__heading">
+          Live matches
+        </h2>
+
+        {matchesState.status === 'loading' && (
+          <LoadingSkeleton lines={3} label="Loading live matches..." />
+        )}
+
+        {matchesState.status === 'error' && (
+          <div className="home-error-box">
+            <p className="home-error" role="alert">
+              {matchesState.error}
+            </p>
+            <button
+              type="button"
+              className="home-retry"
+              onClick={() => {
+                setMatchesState({
+                  status: 'loading',
+                  matches: [],
+                  error: '',
+                });
+                setReloadKey((k) => k + 1);
+              }}
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {matchesState.status === 'ready' && liveMatches.length === 0 && (
+          <EmptyState
+            icon={Radio}
+            title="No live matches"
+            text="No live matches right now. Stay tuned for the next big game!"
+          />
+        )}
+
+        {matchesState.status === 'ready' && liveMatches.length > 0 && (
+          <div className="matches-grid">
+            {liveMatches.map((match) => (
+              <MatchCard key={match.id} match={match} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {matchesState.status === 'ready' &&
+        upcomingMatches.length === 0 &&
+        completedMatches.length === 0 && (
+          <section
+            className="home-section"
+            aria-labelledby="other-matches-heading"
+          >
+            <h2 id="other-matches-heading" className="home-section__heading">
+              Upcoming and recently completed
+            </h2>
+            <EmptyState
+              icon={Calendar}
+              text="No upcoming or completed matches yet. This demo runs one always-live simulated match."
+            />
+          </section>
+        )}
+
+      {matchesState.status === 'ready' && upcomingMatches.length > 0 && (
+        <section
+          className="home-section"
+          aria-labelledby="upcoming-matches-heading"
+        >
+          <h2 id="upcoming-matches-heading" className="home-section__heading">
+            Upcoming matches
+          </h2>
+          <div className="matches-grid">
+            {upcomingMatches.map((match) => (
+              <MatchCard key={match.id} match={match} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {matchesState.status === 'ready' && completedMatches.length > 0 && (
+        <section
+          className="home-section"
+          aria-labelledby="completed-matches-heading"
+        >
+          <h2 id="completed-matches-heading" className="home-section__heading">
+            Recently completed
+          </h2>
+          <div className="matches-grid">
+            {completedMatches.map((match) => (
+              <MatchCard key={match.id} match={match} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section
         id="features"
@@ -158,70 +277,6 @@ function HomePage() {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
-
-      <section className="live-now" aria-labelledby="live-now-heading">
-        <div className="live-now__header">
-          <h2 id="live-now-heading" className="live-now__heading">
-            Live now
-          </h2>
-        </div>
-
-        <div className="live-now__card">
-          {matchesState.status === 'loading' && (
-            <p className="live-now__status">Loading live match...</p>
-          )}
-
-          {matchesState.status === 'error' && (
-            <div className="live-now__error-box">
-              <p className="live-now__error" role="alert">
-                {matchesState.error}
-              </p>
-              <button
-                type="button"
-                className="live-now__retry"
-                onClick={() => {
-                  setMatchesState({ status: 'loading', match: null, error: '' });
-                  setReloadKey((k) => k + 1);
-                }}
-              >
-                Retry
-              </button>
-            </div>
-          )}
-
-          {matchesState.status === 'ready' && !liveMatch && (
-            <p className="live-now__status">No matches available right now.</p>
-          )}
-
-          {matchesState.status === 'ready' && liveMatch && (
-            <>
-              <div className="live-now__top">
-                <h3 className="live-now__title">{liveMatch.title}</h3>
-                {liveMatch.isSimulated && (
-                  <DemoBadge label="Simulated demo match" />
-                )}
-              </div>
-
-              <p className="live-now__teams">
-                {liveMatch.teamA} vs {liveMatch.teamB}
-              </p>
-
-              <p className="live-now__score">
-                {liveMatch.score
-                  ? `${liveMatch.innings?.battingTeam || liveMatch.teamA}: ${liveMatch.score.runs}/${liveMatch.score.wickets} (${liveMatch.score.overs} overs)`
-                  : 'No balls bowled yet'}
-              </p>
-
-              <Link
-                className="live-now__cta"
-                to={`/match/${liveMatch.id}`}
-              >
-                Open Match Centre
-              </Link>
-            </>
-          )}
         </div>
       </section>
 

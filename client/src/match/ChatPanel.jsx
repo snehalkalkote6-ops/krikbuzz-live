@@ -171,7 +171,7 @@ function ChatPanel({ matchId, streamChat }) {
   return (
     <section className="chat" aria-labelledby="chat-heading">
       <h2 id="chat-heading" className="chat__heading">
-        Chat
+        Fan Chat
       </h2>
 
       {historyState.status === 'loading' && messages.length === 0 && (

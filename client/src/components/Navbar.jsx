@@ -1,11 +1,40 @@
 import { Activity } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth.js';
-import ThemeToggle from './ThemeToggle.jsx';
+import { getInitials, parseTabParam } from '../lib/uiHelpers.js';
 import './Navbar.css';
+
+const DESKTOP_LINKS = [
+  { key: 'home', label: 'Home', to: '/' },
+  { key: 'matches', label: 'Matches', to: '/matches' },
+  { key: 'match', label: 'Match Centre', to: '/match/demo' },
+  { key: 'predict', label: 'Predictions', to: '/match/demo?tab=predict' },
+  { key: 'chat', label: 'Fan Zone', to: '/match/demo?tab=chat' },
+  { key: 'ask', label: 'Ask AI', to: '/match/demo?tab=ask' },
+];
+
+function getActiveNavKey(pathname, rawTab) {
+  if (pathname === '/') {
+    return 'home';
+  }
+  if (pathname === '/matches') {
+    return 'matches';
+  }
+  if (pathname.startsWith('/match/')) {
+    const tab = parseTabParam(rawTab);
+    if (tab === 'predict' || tab === 'chat' || tab === 'ask') {
+      return tab;
+    }
+    return 'match';
+  }
+  return null;
+}
 
 function Navbar() {
   const { user, status, logout } = useAuth();
+  const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
+  const activeKey = getActiveNavKey(pathname, searchParams.get('tab'));
 
   return (
     <header className="site-header">
@@ -19,24 +48,32 @@ function Navbar() {
           </Link>
 
           <ul className="navbar__links">
-            <li>
-              <Link className="navbar__link" to="/match/demo">
-                Match Centre
-              </Link>
-            </li>
-            <li>
-              <a className="navbar__link" href="/#how-it-works">
-                How it works
-              </a>
-            </li>
+            {DESKTOP_LINKS.map((item) => {
+              const isActive = item.key === activeKey;
+              return (
+                <li key={item.key}>
+                  <Link
+                    className={`navbar__link ${isActive ? 'is-active' : ''}`}
+                    to={item.to}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
         <div className="navbar__auth">
-          <ThemeToggle />
           {status === 'authenticated' && user ? (
             <>
-              <span className="navbar__user">{user.name}</span>
+              <span className="navbar__user-pill">
+                <span className="navbar__avatar" aria-hidden="true">
+                  {getInitials(user.name)}
+                </span>
+                <span className="navbar__user">{user.name}</span>
+              </span>
               <button
                 type="button"
                 className="navbar__btn navbar__btn--ghost"

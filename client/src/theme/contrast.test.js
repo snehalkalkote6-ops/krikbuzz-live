@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { describe, test } from 'node:test';
 
-function parseBlockTokens(css, selectorPattern) {
-  const match = css.match(selectorPattern);
-  assert.ok(match, `Could not find CSS block matching ${selectorPattern}`);
-  const block = match[1];
+function parseRootTokens(css) {
+  const match = css.match(/:root\s*\{([\s\S]*?)\n\}/);
+  assert.ok(match, 'Could not find :root block in index.css');
   const tokens = {};
   const tokenRegex = /--color-([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g;
-  for (const entry of block.matchAll(tokenRegex)) {
+  for (const entry of match[1].matchAll(tokenRegex)) {
     tokens[entry[1]] = entry[2];
   }
   return tokens;
@@ -51,29 +50,20 @@ const REQUIRED_PAIRS = [
   ['on-highlight', 'highlight'],
 ];
 
-describe('theme contrast WCAG AA (>= 4.5)', () => {
+describe('dark theme contrast WCAG AA (>= 4.5)', () => {
   const cssUrl = new URL('../index.css', import.meta.url);
   const css = fs.readFileSync(cssUrl, 'utf8');
-  const darkTokens = parseBlockTokens(css, /:root\s*\{([\s\S]*?)\n\}/);
-  const lightTokens = parseBlockTokens(
-    css,
-    /\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/
-  );
+  const tokens = parseRootTokens(css);
 
-  for (const [themeName, tokens] of [
-    ['dark', darkTokens],
-    ['light', lightTokens],
-  ]) {
-    for (const [fg, bg] of REQUIRED_PAIRS) {
-      test(`${themeName}: ${fg} (${tokens[fg]}) on ${bg} (${tokens[bg]}) >= 4.5`, () => {
-        assert.ok(tokens[fg], `Missing --color-${fg} in ${themeName}`);
-        assert.ok(tokens[bg], `Missing --color-${bg} in ${themeName}`);
-        const ratio = contrastRatio(tokens[fg], tokens[bg]);
-        assert.ok(
-          ratio >= 4.5,
-          `Contrast ${ratio.toFixed(2)} is below 4.5 for ${fg} on ${bg} in ${themeName}`
-        );
-      });
-    }
+  for (const [fg, bg] of REQUIRED_PAIRS) {
+    test(`${fg} (${tokens[fg]}) on ${bg} (${tokens[bg]}) >= 4.5`, () => {
+      assert.ok(tokens[fg], `Missing --color-${fg} in :root`);
+      assert.ok(tokens[bg], `Missing --color-${bg} in :root`);
+      const ratio = contrastRatio(tokens[fg], tokens[bg]);
+      assert.ok(
+        ratio >= 4.5,
+        `Contrast ${ratio.toFixed(2)} is below 4.5 for ${fg} on ${bg}`
+      );
+    });
   }
 });

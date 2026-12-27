@@ -1,6 +1,10 @@
 import { Zap } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import DemoBadge from '../components/DemoBadge.jsx';
+import LivePill from '../components/LivePill.jsx';
+import LoadingSkeleton from '../components/LoadingSkeleton.jsx';
+import TeamLogo from '../components/TeamLogo.jsx';
 import { buildInningsCard, matchStatusText } from '../lib/scorecard.js';
 import { formatDeliveryChip, getThisOverBalls } from './matchHelpers.js';
 import './Scoreboard.css';
@@ -50,9 +54,7 @@ function Scoreboard({ match, balls, status, error, reload }) {
   if (status === 'loading') {
     return (
       <section className="scoreboard" aria-label="Scoreboard loading">
-        <div className="scoreboard__skeleton-line scoreboard__skeleton-line--lg" />
-        <div className="scoreboard__skeleton-line scoreboard__skeleton-line--md" />
-        <div className="scoreboard__skeleton-line scoreboard__skeleton-line--sm" />
+        <LoadingSkeleton lines={4} label="Loading scoreboard..." />
       </section>
     );
   }
@@ -86,14 +88,33 @@ function Scoreboard({ match, balls, status, error, reload }) {
 
   return (
     <section className="scoreboard" aria-labelledby="scoreboard-heading">
+      <div className="scoreboard__header-badges">
+        {match?.status === 'LIVE' && <LivePill />}
+        {(match?.isSimulated ?? true) && (
+          <DemoBadge label="Simulated demo match" />
+        )}
+      </div>
+
       <div className="scoreboard__top">
-        <div>
-          <p className="scoreboard__innings">
-            Innings {inningsNumber} &middot; vs {bowlingTeam}
-          </p>
-          <h2 id="scoreboard-heading" className="scoreboard__team">
-            {battingTeam}
-          </h2>
+        <div className="scoreboard__teams-col">
+          <div className="scoreboard__batting-row">
+            <TeamLogo name={battingTeam} size="md" />
+            <div>
+              <p className="scoreboard__innings">
+                Innings {inningsNumber} &middot; vs {bowlingTeam}
+              </p>
+              <h2 id="scoreboard-heading" className="scoreboard__team">
+                {battingTeam}
+              </h2>
+            </div>
+          </div>
+
+          <div className="scoreboard__bowling-pill">
+            <TeamLogo name={bowlingTeam} size="sm" />
+            <span className="scoreboard__bowling-name">
+              Fielding: {bowlingTeam}
+            </span>
+          </div>
         </div>
 
         {score ? (
