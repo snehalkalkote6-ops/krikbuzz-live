@@ -80,8 +80,8 @@
 
 .ask__mic.is-listening {
   border-color: var(--color-highlight);
-  background-color: var(--color-highlight-soft);
-  color: var(--color-highlight);
+  background-color: var(--color-highlight);
+  color: var(--color-on-highlight);
 }
 
 .ask__submit {
@@ -90,7 +90,7 @@
   border: none;
   border-radius: var(--radius-sm);
   background-color: var(--color-primary);
-  color: var(--color-bg);
+  color: var(--color-on-primary);
   font-weight: 700;
   cursor: pointer;
 }
@@ -120,7 +120,7 @@
 .ask__listening {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--color-highlight);
+  color: var(--color-primary);
 }
 
 .ask__voice-note,

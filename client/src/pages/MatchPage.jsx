@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { HelpCircle, X } from 'lucide-react';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../auth/useAuth.js';
 import DemoBadge from '../components/DemoBadge.jsx';
 import AdminPanel from '../match/AdminPanel.jsx';
 import Announcer from '../match/Announcer.jsx';
@@ -8,15 +10,22 @@ import BallFeed from '../match/BallFeed.jsx';
 import CatchUp from '../match/CatchUp.jsx';
 import ChatPanel from '../match/ChatPanel.jsx';
 import ConnectionBadge from '../match/ConnectionBadge.jsx';
+import InviteButton from '../match/InviteButton.jsx';
 import Leaderboard from '../match/Leaderboard.jsx';
+import OversPanel from '../match/OversPanel.jsx';
 import PredictionPanel from '../match/PredictionPanel.jsx';
 import Scoreboard from '../match/Scoreboard.jsx';
+import ScorecardPanel from '../match/ScorecardPanel.jsx';
 import { useMatchStream } from '../match/useMatchStream.js';
 import { useMediaQuery } from '../match/useMediaQuery.js';
 import './MatchPage.css';
 
+const TOUR_STORAGE_KEY = 'krikbuzz.tourSeen';
+
 const TABS = [
   { id: 'feed', label: 'Live feed' },
+  { id: 'overs', label: 'Overs' },
+  { id: 'scorecard', label: 'Scorecard' },
   { id: 'matchpulse', label: 'MatchPulse' },
   { id: 'predict', label: 'Predict' },
   { id: 'board', label: 'Board' },
@@ -24,11 +33,36 @@ const TABS = [
   { id: 'ask', label: 'Ask' },
 ];
 
+function hasSeenTour() {
+  try {
+    return window.localStorage.getItem(TOUR_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markTourSeen() {
+  try {
+    window.localStorage.setItem(TOUR_STORAGE_KEY, '1');
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 function MatchPage() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const { user } = useAuth();
+
   const isDesktop = useMediaQuery('(min-width: 960px)');
   const [activeTab, setActiveTab] = useState('feed');
+  const [tourOpen, setTourOpen] = useState(() => !hasSeenTour());
+  const [inviteDismissed, setInviteDismissed] = useState(false);
   const tabRefs = useRef({});
+
+  const isInvited = searchParams.get('invite') === '1';
+  const showInviteBanner = isInvited && !user && !inviteDismissed;
 
   const {
     match,
@@ -49,6 +83,11 @@ function MatchPage() {
   }, []);
 
   const latestBall = balls.length > 0 ? balls[balls.length - 1] : null;
+
+  function dismissTour() {
+    markTourSeen();
+    setTourOpen(false);
+  }
 
   function handleTabKeyDown(event, index) {
     let nextIndex = null;
@@ -74,6 +113,10 @@ function MatchPage() {
     switch (tabId) {
       case 'feed':
         return <BallFeed balls={balls} status={status} />;
+      case 'overs':
+        return <OversPanel balls={balls} match={match} status={status} />;
+      case 'scorecard':
+        return <ScorecardPanel balls={balls} match={match} status={status} />;
       case 'matchpulse':
         return (
           <CatchUp
@@ -115,9 +158,89 @@ function MatchPage() {
             {(match?.isSimulated ?? true) && (
               <DemoBadge label="Simulated demo match" />
             )}
+            <InviteButton matchId={id} title={match?.title} />
+            <button
+              type="button"
+              className="match-page__help-btn"
+              aria-label="How to use this page"
+              aria-expanded={tourOpen}
+              onClick={() => setTourOpen((prev) => !prev)}
+            >
+              <HelpCircle size={18} aria-hidden="true" />
+            </button>
           </div>
         </div>
       </header>
+
+      {showInviteBanner && (
+        <div className="match-page__banner" role="region" aria-label="Match invite">
+          <div className="match-page__banner-copy">
+            <p className="match-page__banner-text">
+              You&apos;ve been invited to watch together! Sign up to predict
+              and chat.
+            </p>
+            <div className="match-page__banner-links">
+              <Link
+                className="match-page__banner-cta"
+                to="/signup"
+                state={{ from: location.pathname }}
+              >
+                Sign up
+              </Link>
+              <Link
+                className="match-page__banner-link"
+                to="/login"
+                state={{ from: location.pathname }}
+              >
+                Login
+              </Link>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="match-page__banner-dismiss"
+            aria-label="Dismiss invite banner"
+            onClick={() => setInviteDismissed(true)}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {tourOpen && (
+        <section className="match-page__tour" aria-labelledby="quick-tour-heading">
+          <div className="match-page__tour-top">
+            <h2 id="quick-tour-heading" className="match-page__tour-title">
+              Quick tour
+            </h2>
+            <button
+              type="button"
+              className="match-page__tour-close"
+              onClick={dismissTour}
+            >
+              Got it
+            </button>
+          </div>
+          <ul className="match-page__tour-list">
+            <li>
+              <strong>Scoreboard:</strong> Live score, crease batters, and this
+              over&apos;s chips stay pinned at the top.
+            </li>
+            <li>
+              <strong>Predict:</strong> Pick 0-5, 6-10, or 11+ runs for the next
+              over before its first ball is bowled.
+            </li>
+            <li>
+              <strong>Chat:</strong> Share reactions and cricket emojis with
+              other fans watching this match.
+            </li>
+            <li>
+              <strong>Ask:</strong> Type or speak a question to get answers
+              checked against stored ball data.
+            </li>
+          </ul>
+        </section>
+      )}
 
       <Announcer balls={balls} />
 
@@ -132,6 +255,8 @@ function MatchPage() {
               reload={reload}
             />
             <BallFeed balls={balls} status={status} />
+            <OversPanel balls={balls} match={match} status={status} />
+            <ScorecardPanel balls={balls} match={match} status={status} />
             <CatchUp
               matchId={id}
               balls={balls}

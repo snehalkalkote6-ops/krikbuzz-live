@@ -365,4 +365,54 @@ describe('fan chat API, rate limiter, moderation, and WS broadcast', () => {
       await new Promise((resolve) => ctx.server.close(resolve));
     }
   });
+
+  test('preserves emojis, variation selectors, and ZWJ sequences in chat POST and GET', async () => {
+    const match = await createTestMatch();
+    createdMatchIds.push(match.id);
+    const fan = await createTestUser({ name: 'Emoji Fan' });
+    createdUserIds.push(fan.user.id);
+
+    const ctx = await startMiniChatServer({
+      ai: {
+        isConfigured: () => false,
+        async generateJson() {
+          throw new Error('Should not run');
+        },
+      },
+      limiter: createSlidingWindowLimiter({ max: 5, windowMs: 10_000 }),
+    });
+
+    try {
+      const messagesToSend = ['Great shot 🏏🔥👏', 'Family ❤️ 👨‍👩‍👧'];
+      for (const text of messagesToSend) {
+        const res = await fetch(
+          `${ctx.httpBaseUrl}/api/matches/${match.id}/chat`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${fan.token}`,
+            },
+            body: JSON.stringify({ text }),
+          }
+        );
+        assert.equal(res.status, 201);
+        const body = await res.json();
+        assert.equal(body.message.text, text);
+      }
+
+      const listRes = await fetch(
+        `${ctx.httpBaseUrl}/api/matches/${match.id}/chat`
+      );
+      assert.equal(listRes.status, 200);
+      const listBody = await listRes.json();
+      assert.deepEqual(
+        listBody.messages.map((m) => m.text),
+        messagesToSend
+      );
+    } finally {
+      await ctx.hub.close();
+      await new Promise((resolve) => ctx.server.close(resolve));
+    }
+  });
 });

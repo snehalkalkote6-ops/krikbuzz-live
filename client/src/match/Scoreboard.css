@@ -47,13 +47,72 @@
   font-size: 0.9rem;
 }
 
+.scoreboard__status-line {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.scoreboard__status-label {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.scoreboard__crease {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.scoreboard__crease-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.scoreboard__crease-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.scoreboard__crease-label--strike {
+  color: var(--color-primary);
+}
+
+.scoreboard__crease-val {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
 .scoreboard__over {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.scoreboard__over-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
+}
+
+.scoreboard__over-status {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
 }
 
 .scoreboard__over-label {
@@ -94,8 +153,8 @@
 
 .scoreboard__chip--boundary {
   border-color: var(--color-highlight);
-  background-color: var(--color-highlight-soft);
-  color: var(--color-highlight);
+  background-color: var(--color-highlight);
+  color: var(--color-on-highlight);
 }
 
 .scoreboard__chip--wicket {
@@ -129,7 +188,7 @@
   border: none;
   border-radius: var(--radius-sm);
   background-color: var(--color-primary);
-  color: var(--color-bg);
+  color: var(--color-on-primary);
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;

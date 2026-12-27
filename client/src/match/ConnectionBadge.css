@@ -27,7 +27,7 @@
 .conn-badge--pending {
   border-color: var(--color-highlight);
   background-color: var(--color-highlight-soft);
-  color: var(--color-highlight);
+  color: var(--color-text);
 }
 
 .conn-badge--offline {

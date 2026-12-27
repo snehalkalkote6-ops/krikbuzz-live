@@ -2,7 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth.js';
 import { getChatMessages, postChatMessage } from '../lib/api.js';
+import EmojiPicker from './EmojiPicker.jsx';
 import './ChatPanel.css';
+
+const QUICK_REACTIONS = [
+  { emoji: '🔥', label: 'Fire reaction' },
+  { emoji: '👏', label: 'Clap reaction' },
+  { emoji: '😮', label: 'Surprised reaction' },
+  { emoji: '😂', label: 'Laugh reaction' },
+  { emoji: '🏏', label: 'Cricket reaction' },
+];
 
 function formatMessageTime(iso) {
   const date = new Date(iso);
@@ -28,6 +37,7 @@ function ChatPanel({ matchId, streamChat }) {
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
 
   const logRef = useRef(null);
+  const inputRef = useRef(null);
   const nearBottomRef = useRef(true);
 
   useEffect(() => {
@@ -93,6 +103,26 @@ function ChatPanel({ matchId, streamChat }) {
       el.scrollTop = el.scrollHeight;
     }
   }, [messages.length]);
+
+  function insertEmoji(emoji) {
+    const input = inputRef.current;
+    const start = input?.selectionStart ?? text.length;
+    const end = input?.selectionEnd ?? text.length;
+    const next = text.slice(0, start) + emoji + text.slice(end);
+    if (next.length > 280) {
+      input?.focus();
+      return;
+    }
+
+    setText(next);
+    const caret = start + emoji.length;
+    window.requestAnimationFrame(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+        inputRef.current.setSelectionRange(caret, caret);
+      }
+    });
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -210,6 +240,7 @@ function ChatPanel({ matchId, streamChat }) {
           </div>
 
           <input
+            ref={inputRef}
             id="chat-message-input"
             className="chat__input"
             type="text"
@@ -218,6 +249,27 @@ function ChatPanel({ matchId, streamChat }) {
             onChange={(e) => setText(e.target.value)}
             placeholder="Share your thoughts on the match..."
           />
+
+          <div className="chat__tools">
+            <EmojiPicker
+              onSelect={insertEmoji}
+              disabled={sending || cooldownSeconds > 0}
+            />
+            <div className="chat__reactions" role="group" aria-label="Quick reactions">
+              {QUICK_REACTIONS.map((item) => (
+                <button
+                  key={item.emoji}
+                  type="button"
+                  className="chat__react-btn"
+                  aria-label={item.label}
+                  disabled={sending || cooldownSeconds > 0}
+                  onClick={() => insertEmoji(item.emoji)}
+                >
+                  {item.emoji}
+                </button>
+              ))}
+            </div>
+          </div>
 
           {(formError || cooldownSeconds > 0) && (
             <p className="chat__error" role="alert">

@@ -1,0 +1,177 @@
+.overs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  min-width: 0;
+}
+
+.overs-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.overs-panel__heading {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--color-text);
+}
+
+.overs-panel__innings {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.overs-panel__innings-btn {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.overs-panel__innings-btn.is-selected {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.overs-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.overs-panel__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.overs-panel__row--live {
+  border-color: var(--color-primary);
+}
+
+.overs-panel__left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 3.75rem;
+}
+
+.overs-panel__ov {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.overs-panel__live-tag {
+  padding: 0.05rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.overs-panel__score-after {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
+.overs-panel__middle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.overs-panel__bowlers {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.overs-panel__chips {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: var(--space-1);
+}
+
+.overs-panel__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.overs-panel__chip--boundary {
+  border-color: var(--color-highlight);
+  background-color: var(--color-highlight);
+  color: var(--color-on-highlight);
+}
+
+.overs-panel__chip--wicket {
+  border-color: var(--color-danger);
+  background-color: var(--color-bg);
+  color: var(--color-danger);
+}
+
+.overs-panel__chip--extra {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.overs-panel__right {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.overs-panel__runs {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-primary);
+}
+
+.overs-panel__muted,
+.overs-panel__note {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--color-muted);
+}

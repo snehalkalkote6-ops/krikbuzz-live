@@ -89,7 +89,8 @@
 
 .ball-feed__chip--boundary {
   border-color: var(--color-highlight);
-  color: var(--color-highlight);
+  background-color: var(--color-highlight);
+  color: var(--color-on-highlight);
 }
 
 .ball-feed__chip--wicket {
@@ -103,7 +104,7 @@
 }
 
 .ball-feed__tone-icon {
-  color: var(--color-highlight);
+  color: var(--color-primary);
 }
 
 .ball-feed__item--wicket .ball-feed__tone-icon {

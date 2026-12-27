@@ -4,6 +4,35 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#071A2B" />
+    <script>
+      (function () {
+        var theme = 'dark';
+        try {
+          var stored = window.localStorage.getItem('krikbuzz.theme');
+          if (stored === 'light' || stored === 'dark') {
+            theme = stored;
+          } else if (
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: light)').matches
+          ) {
+            theme = 'light';
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+        document.documentElement.dataset.theme = theme;
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) {
+          tc.setAttribute('content', theme === 'light' ? '#F3F7FB' : '#071A2B');
+        }
+        var cs = document.querySelector('meta[name="color-scheme"]');
+        if (cs) {
+          cs.setAttribute('content', theme);
+        }
+      })();
+    </script>
     <meta
       name="description"
       content="Krikbuzz Live is a time-aware cricket companion powered by MatchPulse, built to help fans catch up quickly on what they missed."

@@ -1,6 +1,7 @@
 import { Activity } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth.js';
+import ThemeToggle from './ThemeToggle.jsx';
 import './Navbar.css';
 
 function Navbar() {
@@ -32,6 +33,7 @@ function Navbar() {
         </div>
 
         <div className="navbar__auth">
+          <ThemeToggle />
           {status === 'authenticated' && user ? (
             <>
               <span className="navbar__user">{user.name}</span>

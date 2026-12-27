@@ -145,7 +145,7 @@ export function useMatchStream(matchId) {
           updateState((prev) => ({
             ...prev,
             lastSeq: Math.max(prev.lastSeq, msg.seq),
-            balls: mergeBalls(prev.balls, [msg]),
+            balls: mergeBalls(prev.balls, [msg], 500),
             match: prev.match
               ? {
                   ...prev.match,
@@ -278,7 +278,7 @@ export function useMatchStream(matchId) {
         const loadedMatch = data.match;
         matchLoaded = true;
         currentInningsNumber = loadedMatch.innings?.number ?? null;
-        highestSeq = Math.max(0, (loadedMatch.lastSeq ?? 0) - 150);
+        highestSeq = Math.max(0, (loadedMatch.lastSeq ?? 0) - 300);
 
         updateState(() => ({
           ...createInitialState(matchId, reloadCount),

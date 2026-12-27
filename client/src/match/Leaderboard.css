@@ -39,7 +39,7 @@
   border: none;
   border-radius: var(--radius-sm);
   background-color: var(--color-primary);
-  color: var(--color-bg);
+  color: var(--color-on-primary);
   font-weight: 700;
   cursor: pointer;
 }

@@ -1,0 +1,136 @@
+.scorecard-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  min-width: 0;
+}
+
+.scorecard-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.scorecard-panel__heading {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--color-text);
+}
+
+.scorecard-panel__innings {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.scorecard-panel__innings-btn {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scorecard-panel__innings-btn.is-selected {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.scorecard-panel__muted {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.scorecard-panel__table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.scorecard-panel__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.scorecard-panel__caption {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface-2);
+}
+
+.scorecard-panel__table th,
+.scorecard-panel__table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: right;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.scorecard-panel__table thead th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.scorecard-panel__table th:first-child,
+.scorecard-panel__table td:first-child {
+  text-align: left;
+  white-space: normal;
+  min-width: 8.5rem;
+}
+
+.scorecard-panel__name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-weight: 600;
+}
+
+.scorecard-panel__player {
+  color: var(--color-text);
+}
+
+.scorecard-panel__dismissal {
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.scorecard-panel__summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-2);
+  font-size: 0.86rem;
+}
+
+.scorecard-panel__extras,
+.scorecard-panel__total {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.scorecard-panel__total {
+  font-weight: 700;
+}

@@ -90,7 +90,7 @@
 .catchup__moments-title {
   margin: 0 0 var(--space-1);
   font-size: 0.88rem;
-  color: var(--color-highlight);
+  color: var(--color-text);
 }
 
 .catchup__moments-list {
