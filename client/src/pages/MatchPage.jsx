@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpCircle, X } from 'lucide-react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth.js';
 import DemoBadge from '../components/DemoBadge.jsx';
+import { getLeaderboard, getMyPredictions } from '../lib/api.js';
+import { earnedCards } from '../lib/rewards.js';
 import AdminPanel from '../match/AdminPanel.jsx';
 import Announcer from '../match/Announcer.jsx';
 import AskPanel from '../match/AskPanel.jsx';
@@ -14,6 +16,7 @@ import InviteButton from '../match/InviteButton.jsx';
 import Leaderboard from '../match/Leaderboard.jsx';
 import OversPanel from '../match/OversPanel.jsx';
 import PredictionPanel from '../match/PredictionPanel.jsx';
+import RewardsPanel from '../match/RewardsPanel.jsx';
 import Scoreboard from '../match/Scoreboard.jsx';
 import ScorecardPanel from '../match/ScorecardPanel.jsx';
 import { useMatchStream } from '../match/useMatchStream.js';
@@ -22,16 +25,11 @@ import './MatchPage.css';
 
 const TOUR_STORAGE_KEY = 'krikbuzz.tourSeen';
 
-const TABS = [
-  { id: 'feed', label: 'Live feed' },
-  { id: 'overs', label: 'Overs' },
-  { id: 'scorecard', label: 'Scorecard' },
-  { id: 'matchpulse', label: 'MatchPulse' },
-  { id: 'predict', label: 'Predict' },
-  { id: 'board', label: 'Board' },
-  { id: 'chat', label: 'Chat' },
-  { id: 'ask', label: 'Ask' },
-];
+const EMPTY_PREDICTIONS_STATE = {
+  status: 'ready',
+  predictions: [],
+  error: '',
+};
 
 function hasSeenTour() {
   try {
@@ -53,12 +51,19 @@ function MatchPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, token } = useAuth();
 
   const isDesktop = useMediaQuery('(min-width: 960px)');
   const [activeTab, setActiveTab] = useState('feed');
   const [tourOpen, setTourOpen] = useState(() => !hasSeenTour());
   const [inviteDismissed, setInviteDismissed] = useState(false);
+  const [predictionsReloadTick, setPredictionsReloadTick] = useState(0);
+  const [predictionsState, setPredictionsState] = useState({
+    status: 'loading',
+    predictions: [],
+    error: '',
+  });
+  const [fallbackLeaderboard, setFallbackLeaderboard] = useState([]);
   const tabRefs = useRef({});
 
   const isInvited = searchParams.get('invite') === '1';
@@ -82,6 +87,94 @@ function MatchPage() {
     document.title = 'Krikbuzz Live - Match Centre';
   }, []);
 
+  useEffect(() => {
+    if (!token) {
+      return undefined;
+    }
+
+    const controller = new AbortController();
+
+    getMyPredictions(id, { token, signal: controller.signal })
+      .then((data) => {
+        setPredictionsState({
+          status: 'ready',
+          predictions: Array.isArray(data?.predictions)
+            ? data.predictions
+            : [],
+          error: '',
+        });
+      })
+      .catch((err) => {
+        if (err?.name === 'AbortError') {
+          return;
+        }
+        setPredictionsState((prev) => ({
+          status: 'error',
+          predictions: prev.predictions,
+          error: err?.message || 'Unable to load your predictions.',
+        }));
+      });
+
+    return () => controller.abort();
+  }, [id, token, lastOverScored, predictionsReloadTick]);
+
+  useEffect(() => {
+    if (!token) {
+      return undefined;
+    }
+
+    const controller = new AbortController();
+
+    getLeaderboard(id, { signal: controller.signal })
+      .then((data) => {
+        if (Array.isArray(data?.leaderboard)) {
+          setFallbackLeaderboard(data.leaderboard);
+        }
+      })
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, [id, token, lastOverScored]);
+
+  const effectivePredictionsState = token
+    ? predictionsState
+    : EMPTY_PREDICTIONS_STATE;
+  const effectiveLeaderboard =
+    Array.isArray(leaderboard) && leaderboard.length > 0
+      ? leaderboard
+      : fallbackLeaderboard;
+  const rewardCardCount = useMemo(
+    () => earnedCards(effectivePredictionsState.predictions).length,
+    [effectivePredictionsState.predictions]
+  );
+
+  const tabs = useMemo(
+    () => [
+      { id: 'feed', label: 'Live feed' },
+      { id: 'overs', label: 'Overs' },
+      { id: 'scorecard', label: 'Scorecard' },
+      { id: 'matchpulse', label: 'MatchPulse' },
+      { id: 'predict', label: 'Predict' },
+      {
+        id: 'rewards',
+        label: user ? `Rewards (${rewardCardCount})` : 'Rewards',
+      },
+      { id: 'board', label: 'Board' },
+      { id: 'chat', label: 'Chat' },
+      { id: 'ask', label: 'Ask' },
+    ],
+    [user, rewardCardCount]
+  );
+
+  function retryPredictions() {
+    setPredictionsState((prev) => ({
+      ...prev,
+      status: 'loading',
+      error: '',
+    }));
+    setPredictionsReloadTick((t) => t + 1);
+  }
+
   const latestBall = balls.length > 0 ? balls[balls.length - 1] : null;
 
   function dismissTour() {
@@ -92,18 +185,18 @@ function MatchPage() {
   function handleTabKeyDown(event, index) {
     let nextIndex = null;
     if (event.key === 'ArrowRight') {
-      nextIndex = (index + 1) % TABS.length;
+      nextIndex = (index + 1) % tabs.length;
     } else if (event.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + TABS.length) % TABS.length;
+      nextIndex = (index - 1 + tabs.length) % tabs.length;
     } else if (event.key === 'Home') {
       nextIndex = 0;
     } else if (event.key === 'End') {
-      nextIndex = TABS.length - 1;
+      nextIndex = tabs.length - 1;
     }
 
     if (nextIndex !== null) {
       event.preventDefault();
-      const nextTab = TABS[nextIndex];
+      const nextTab = tabs[nextIndex];
       setActiveTab(nextTab.id);
       tabRefs.current[nextTab.id]?.focus();
     }
@@ -132,6 +225,14 @@ function MatchPage() {
             matchId={id}
             latestBall={latestBall}
             lastOverScored={lastOverScored}
+          />
+        );
+      case 'rewards':
+        return (
+          <RewardsPanel
+            predictionsState={effectivePredictionsState}
+            onRetry={retryPredictions}
+            leaderboardRows={effectiveLeaderboard}
           />
         );
       case 'board':
@@ -271,6 +372,11 @@ function MatchPage() {
               latestBall={latestBall}
               lastOverScored={lastOverScored}
             />
+            <RewardsPanel
+              predictionsState={effectivePredictionsState}
+              onRetry={retryPredictions}
+              leaderboardRows={effectiveLeaderboard}
+            />
             <Leaderboard matchId={id} streamLeaderboard={leaderboard} />
             <ChatPanel matchId={id} streamChat={chat} />
             <AskPanel matchId={id} />
@@ -292,7 +398,7 @@ function MatchPage() {
             role="tablist"
             aria-label="Match centre sections"
           >
-            {TABS.map((tab, index) => {
+            {tabs.map((tab, index) => {
               const selected = tab.id === activeTab;
               return (
                 <button
