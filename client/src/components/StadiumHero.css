@@ -1,0 +1,95 @@
+.stadium-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6) var(--space-4);
+}
+
+.stadium-hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 40rem;
+}
+
+.stadium-hero__eyebrow {
+  margin: 0;
+  color: var(--color-highlight);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stadium-hero__title {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.stadium-hero__subtitle {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 1.05rem;
+}
+
+.stadium-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.stadium-hero__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.stadium-hero__btn--primary {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.stadium-hero__btn--primary:hover {
+  opacity: 0.92;
+}
+
+.stadium-hero__btn--secondary {
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.stadium-hero__btn--secondary:hover {
+  background-color: var(--color-surface-2);
+}
+
+@media (min-width: 640px) {
+  .stadium-hero {
+    padding: var(--space-7) var(--space-6);
+  }
+
+  .stadium-hero__title {
+    font-size: 2.55rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .stadium-hero__title {
+    font-size: 2.9rem;
+  }
+}

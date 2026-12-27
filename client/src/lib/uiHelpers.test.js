@@ -4,6 +4,7 @@ import {
   filterMatches,
   getInitials,
   getTeamTone,
+  parseDesktopSectionParam,
   parseTabParam,
 } from './uiHelpers.js';
 
@@ -52,14 +53,20 @@ describe('UI pure helpers', () => {
     );
   });
 
-  test('parseTabParam normalizes ?tab query values', () => {
+  test('parseTabParam and parseDesktopSectionParam map ?tab query values', () => {
+    assert.equal(parseTabParam('overview'), 'overview');
+    assert.equal(parseTabParam('pulse'), 'overview');
+    assert.equal(parseTabParam('scorecard'), 'scorecard');
+    assert.equal(parseTabParam('feed'), 'feed');
     assert.equal(parseTabParam('predict'), 'predict');
+    assert.equal(parseTabParam('board'), 'predict');
     assert.equal(parseTabParam('chat'), 'chat');
     assert.equal(parseTabParam('ask'), 'ask');
-    assert.equal(parseTabParam('feed'), 'feed');
-    assert.equal(parseTabParam('pulse'), 'matchpulse');
-    assert.equal(parseTabParam('board'), 'board');
     assert.equal(parseTabParam('unknown'), null);
     assert.equal(parseTabParam(null), null);
+
+    assert.equal(parseDesktopSectionParam('overs'), 'overs');
+    assert.equal(parseDesktopSectionParam('board'), 'board');
+    assert.equal(parseDesktopSectionParam('predict'), 'predict');
   });
 });

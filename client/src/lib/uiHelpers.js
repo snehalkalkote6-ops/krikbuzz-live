@@ -1,16 +1,35 @@
 const TEAM_TONES = ['teal', 'lime', 'sky', 'amber'];
 
-const TAB_ALIASES = new Map([
+const MOBILE_TAB_ALIASES = new Map([
+  ['overview', 'overview'],
+  ['pulse', 'overview'],
+  ['matchpulse', 'overview'],
+  ['overs', 'overview'],
+  ['scorecard', 'scorecard'],
   ['feed', 'feed'],
   ['ball-by-ball', 'feed'],
-  ['overs', 'overs'],
-  ['scorecard', 'scorecard'],
+  ['predict', 'predict'],
+  ['predictions', 'predict'],
+  ['board', 'predict'],
+  ['leaderboard', 'predict'],
+  ['rewards', 'rewards'],
+  ['chat', 'chat'],
+  ['ask', 'ask'],
+]);
+
+const DESKTOP_SECTION_ALIASES = new Map([
+  ['overview', 'matchpulse'],
   ['pulse', 'matchpulse'],
   ['matchpulse', 'matchpulse'],
+  ['overs', 'overs'],
+  ['scorecard', 'scorecard'],
+  ['feed', 'feed'],
+  ['ball-by-ball', 'feed'],
   ['predict', 'predict'],
-  ['rewards', 'rewards'],
+  ['predictions', 'predict'],
   ['board', 'board'],
   ['leaderboard', 'board'],
+  ['rewards', 'rewards'],
   ['chat', 'chat'],
   ['ask', 'ask'],
 ]);
@@ -69,5 +88,13 @@ export function parseTabParam(rawTab) {
     return null;
   }
   const key = rawTab.trim().toLowerCase();
-  return TAB_ALIASES.get(key) ?? null;
+  return MOBILE_TAB_ALIASES.get(key) ?? null;
+}
+
+export function parseDesktopSectionParam(rawTab) {
+  if (typeof rawTab !== 'string') {
+    return null;
+  }
+  const key = rawTab.trim().toLowerCase();
+  return DESKTOP_SECTION_ALIASES.get(key) ?? null;
 }

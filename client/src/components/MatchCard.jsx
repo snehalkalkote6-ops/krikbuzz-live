@@ -5,7 +5,7 @@ import LivePill from './LivePill.jsx';
 import TeamLogo from './TeamLogo.jsx';
 import './MatchCard.css';
 
-function MatchCard({ match }) {
+function MatchCard({ match, statusText = '', connectionBadge = null }) {
   const isLive = match.status === 'LIVE';
 
   return (
@@ -18,6 +18,7 @@ function MatchCard({ match }) {
             <span className="match-card__status">{match.status}</span>
           )}
           {match.isSimulated && <DemoBadge label="Simulated demo match" />}
+          {connectionBadge}
         </div>
         <h3 className="match-card__title">{match.title}</h3>
       </div>
@@ -35,6 +36,8 @@ function MatchCard({ match }) {
           <span className="match-card__team-name">{match.teamB}</span>
         </div>
       </div>
+
+      {statusText && <p className="match-card__live-status">{statusText}</p>}
 
       <div className="match-card__bottom">
         <p className="match-card__score">
@@ -54,7 +57,7 @@ function MatchCard({ match }) {
         </p>
 
         <Link className="match-card__cta" to={`/match/${match.id}`}>
-          <span>View match</span>
+          <span>View Match</span>
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>

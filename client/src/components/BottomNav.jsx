@@ -5,16 +5,16 @@ import './BottomNav.css';
 
 const ITEMS = [
   { key: 'home', label: 'Home', to: '/', Icon: Home },
-  { key: 'match', label: 'Match', to: '/match/demo', Icon: Activity },
+  { key: 'match', label: 'Matches', to: '/match/demo', Icon: Activity },
   {
     key: 'predict',
-    label: 'Predict',
+    label: 'Predictions',
     to: '/match/demo?tab=predict',
     Icon: Target,
   },
   {
     key: 'chat',
-    label: 'Chat',
+    label: 'Fan Zone',
     to: '/match/demo?tab=chat',
     Icon: MessageSquare,
   },

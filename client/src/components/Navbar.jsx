@@ -7,7 +7,6 @@ import './Navbar.css';
 const DESKTOP_LINKS = [
   { key: 'home', label: 'Home', to: '/' },
   { key: 'matches', label: 'Matches', to: '/matches' },
-  { key: 'match', label: 'Match Centre', to: '/match/demo' },
   { key: 'predict', label: 'Predictions', to: '/match/demo?tab=predict' },
   { key: 'chat', label: 'Fan Zone', to: '/match/demo?tab=chat' },
   { key: 'ask', label: 'Ask AI', to: '/match/demo?tab=ask' },
@@ -25,7 +24,7 @@ function getActiveNavKey(pathname, rawTab) {
     if (tab === 'predict' || tab === 'chat' || tab === 'ask') {
       return tab;
     }
-    return 'match';
+    return 'matches';
   }
   return null;
 }

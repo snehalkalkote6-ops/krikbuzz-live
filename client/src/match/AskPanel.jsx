@@ -5,11 +5,11 @@ import { askMatch } from '../lib/api.js';
 import './AskPanel.css';
 
 const SUGGESTIONS = [
-  'Who is the top scorer?',
   'What is the current score?',
-  'Who is the best bowler?',
-  'How many sixes so far?',
-  'What is the run rate?',
+  'Show the latest ball update.',
+  'What is the current run rate?',
+  'Summarize the stored match information.',
+  'Who is the top scorer?',
 ];
 
 const SOURCE_LABELS = {

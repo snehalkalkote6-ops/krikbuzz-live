@@ -67,6 +67,12 @@
   color: var(--color-muted);
 }
 
+.match-card__live-status {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
 .match-card__bottom {
   display: flex;
   flex-wrap: wrap;

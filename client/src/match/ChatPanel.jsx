@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth.js';
 import { getChatMessages, postChatMessage } from '../lib/api.js';
+import ChatMessage from './ChatMessage.jsx';
 import EmojiPicker from './EmojiPicker.jsx';
 import './ChatPanel.css';
 
@@ -12,14 +13,6 @@ const QUICK_REACTIONS = [
   { emoji: '😂', label: 'Laugh reaction' },
   { emoji: '🏏', label: 'Cricket reaction' },
 ];
-
-function formatMessageTime(iso) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
 
 function ChatPanel({ matchId, streamChat }) {
   const { user, token } = useAuth();
@@ -209,17 +202,11 @@ function ChatPanel({ matchId, streamChat }) {
         )}
 
         {messages.map((msg) => (
-          <div key={msg.id} className="chat__message">
-            <div className="chat__message-top">
-              <span className="chat__author">
-                {msg.user?.name || 'Fan'}
-              </span>
-              <time className="chat__time" dateTime={msg.createdAt}>
-                {formatMessageTime(msg.createdAt)}
-              </time>
-            </div>
-            <p className="chat__text">{msg.text}</p>
-          </div>
+          <ChatMessage
+            key={msg.id}
+            message={msg}
+            isOwn={Boolean(user && msg.user?.id === user.id)}
+          />
         ))}
       </div>
 

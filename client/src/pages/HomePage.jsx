@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Activity,
   Calendar,
+  CheckCircle2,
   Clock,
   ListOrdered,
   MessageSquare,
@@ -11,11 +12,11 @@ import {
   Target,
   Trophy,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import BackdropArt from '../components/BackdropArt.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import LiveMatchCard from '../components/LiveMatchCard.jsx';
 import LoadingSkeleton from '../components/LoadingSkeleton.jsx';
 import MatchCard from '../components/MatchCard.jsx';
+import StadiumHero from '../components/StadiumHero.jsx';
 import EngagementLoop from '../features/matchpulse/EngagementLoop.jsx';
 import { getMatches } from '../lib/api.js';
 import { filterMatches } from '../lib/uiHelpers.js';
@@ -118,33 +119,11 @@ function HomePage() {
 
   return (
     <div className="home-page">
-      <section className="hero" aria-labelledby="hero-heading">
-        <BackdropArt />
-        <div className="hero__content">
-          <p className="hero__eyebrow">Powered by MatchPulse</p>
-          <h1 id="hero-heading" className="hero__title">
-            Every Ball. Every Moment. Every Match.
-          </h1>
-          <p className="hero__subtitle">
-            Your ultimate destination for live cricket action.
-          </p>
-          <div className="hero__actions">
-            <Link className="hero__btn hero__btn--primary" to="/matches">
-              Explore Matches
-            </Link>
-            <Link
-              className="hero__btn hero__btn--secondary"
-              to="/match/demo?tab=ask"
-            >
-              Ask AI
-            </Link>
-          </div>
-        </div>
-      </section>
+      <StadiumHero />
 
       <section className="home-section" aria-labelledby="live-matches-heading">
         <h2 id="live-matches-heading" className="home-section__heading">
-          Live matches
+          Live Match Highlight
         </h2>
 
         {matchesState.status === 'loading' && (
@@ -184,60 +163,69 @@ function HomePage() {
         {matchesState.status === 'ready' && liveMatches.length > 0 && (
           <div className="matches-grid">
             {liveMatches.map((match) => (
-              <MatchCard key={match.id} match={match} />
+              <LiveMatchCard key={match.id} initialMatch={match} />
             ))}
           </div>
         )}
       </section>
 
-      {matchesState.status === 'ready' &&
-        upcomingMatches.length === 0 &&
-        completedMatches.length === 0 && (
-          <section
-            className="home-section"
-            aria-labelledby="other-matches-heading"
-          >
-            <h2 id="other-matches-heading" className="home-section__heading">
-              Upcoming and recently completed
-            </h2>
-            <EmptyState
-              icon={Calendar}
-              text="No upcoming or completed matches yet. This demo runs one always-live simulated match."
-            />
-          </section>
-        )}
-
-      {matchesState.status === 'ready' && upcomingMatches.length > 0 && (
+      <div className="home-two-col">
         <section
           className="home-section"
           aria-labelledby="upcoming-matches-heading"
         >
           <h2 id="upcoming-matches-heading" className="home-section__heading">
-            Upcoming matches
+            Upcoming Matches
           </h2>
-          <div className="matches-grid">
-            {upcomingMatches.map((match) => (
-              <MatchCard key={match.id} match={match} />
-            ))}
-          </div>
-        </section>
-      )}
 
-      {matchesState.status === 'ready' && completedMatches.length > 0 && (
+          {matchesState.status === 'loading' && (
+            <LoadingSkeleton lines={2} label="Loading upcoming matches..." />
+          )}
+
+          {matchesState.status === 'ready' && upcomingMatches.length === 0 && (
+            <EmptyState
+              icon={Calendar}
+              text="No upcoming matches available yet."
+            />
+          )}
+
+          {matchesState.status === 'ready' && upcomingMatches.length > 0 && (
+            <div className="home-stack">
+              {upcomingMatches.map((match) => (
+                <MatchCard key={match.id} match={match} />
+              ))}
+            </div>
+          )}
+        </section>
+
         <section
           className="home-section"
           aria-labelledby="completed-matches-heading"
         >
           <h2 id="completed-matches-heading" className="home-section__heading">
-            Recently completed
+            Recently Completed
           </h2>
-          <div className="matches-grid">
-            {completedMatches.map((match) => (
-              <MatchCard key={match.id} match={match} />
-            ))}
-          </div>
+
+          {matchesState.status === 'loading' && (
+            <LoadingSkeleton lines={2} label="Loading completed matches..." />
+          )}
+
+          {matchesState.status === 'ready' && completedMatches.length === 0 && (
+            <EmptyState
+              icon={CheckCircle2}
+              text="No completed matches yet."
+            />
+          )}
+
+          {matchesState.status === 'ready' && completedMatches.length > 0 && (
+            <div className="home-stack">
+              {completedMatches.map((match) => (
+                <MatchCard key={match.id} match={match} />
+              ))}
+            </div>
+          )}
         </section>
-      )}
+      </div>
 
       <section
         id="features"
